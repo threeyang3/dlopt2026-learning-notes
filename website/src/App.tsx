@@ -24,6 +24,10 @@ import { ResourcesLab } from "./labs/ResourcesLab";
 import { SupplementCatalog, SupplementSources } from "./components/Supplements";
 import supplements from "./content/supplements.json";
 import { scheduleAnchorScroll } from "./components/anchor-scroll";
+const Homework = lazy(() => import("./components/Homework"));
+const LectureHomework = lazy(() =>
+  import("./components/Homework").then((m) => ({ default: m.LectureHomework })),
+);
 const Notes = lazy(() =>
   import("./components/Notes").then((m) => ({ default: m.Notes })),
 );
@@ -110,6 +114,7 @@ export function App() {
       localStorage.setItem("dlopt-progress", JSON.stringify(next));
     } catch {}
   }
+  const isHomework = route === "homework" || route.startsWith("homework/");
   const lecture = route.startsWith("lecture/")
     ? course.find((l) => l.id === +route.split("/")[1])
     : undefined;
@@ -150,6 +155,9 @@ export function App() {
             href="#intro"
           >
             学习路线
+          </a>
+          <a href="#homework" aria-current={isHomework ? "page" : undefined}>
+            作业研习
           </a>
           <a
             href="#sources"
@@ -210,6 +218,13 @@ export function App() {
               onClick={() => setMobileMenuOpen(false)}
             >
               资料与核验
+            </a>
+            <a
+              href="#homework"
+              aria-current={isHomework ? "page" : undefined}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              作业研习
             </a>
             <span className="mobile-menu-label">动态实验</span>
             {Object.entries(labNames).map(([key, name]) => (
@@ -287,6 +302,11 @@ export function App() {
               </details>
             </>
           )}
+          {isHomework && (
+            <Suspense fallback={<p role="status">正在载入作业例题…</p>}>
+              <Homework route={route} />
+            </Suspense>
+          )}
           {route === "review" && <Review />}
           {route === "map" && (
             <>
@@ -311,6 +331,11 @@ export function App() {
           {lecture && (
             <>
               <LectureGuide lecture={lecture} />
+              {lecture.id >= 2 && lecture.id <= 6 && (
+                <Suspense fallback={null}>
+                  <LectureHomework lecture={lecture.id} />
+                </Suspense>
+              )}
               {lecture.id === 1 && <FirstFit />}
               <Checkpoint
                 key={lecture.id}
@@ -419,6 +444,7 @@ export function App() {
             ...Object.keys(labNames),
           ].includes(route) &&
             !lecture &&
+            !isHomework &&
             !supplement && (
               <section>
                 <h1>未找到页面</h1>

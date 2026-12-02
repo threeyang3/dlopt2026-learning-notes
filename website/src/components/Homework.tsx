@@ -1,0 +1,203 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { exercises, workbooks, type Exercise } from "../content/homework";
+import { mathOptions } from "../security/math-options";
+import "../styles/homework.css";
+
+export function ExerciseText({ children }: { children: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[[rehypeKatex, mathOptions]]}
+    >
+      {children}
+    </ReactMarkdown>
+  );
+}
+
+function ExerciseLink({ q }: { q: Exercise }) {
+  return (
+    <a href={q.href}>
+      <span className="problem-number">
+        HW{q.book} · {q.number}
+      </span>{" "}
+      {q.title}
+    </a>
+  );
+}
+
+export function LectureHomework({ lecture }: { lecture: number }) {
+  const matches = exercises.filter((q) =>
+    q.readings.some((r) => r.lecture === lecture),
+  );
+  if (!matches.length) return null;
+  return (
+    <details className="lecture-homework">
+      <summary>用作业检验本讲 · {matches.length} 道例题</summary>
+      <ul>
+        {matches.map((q) => (
+          <li key={q.href}>
+            <ExerciseLink q={q} />
+          </li>
+        ))}
+      </ul>
+      <a href="#homework">查看三份作业的学习顺序</a>
+    </details>
+  );
+}
+
+const sequences = [
+  {
+    title: "先练矩阵和求导",
+    explain:
+      "先读第 2、3 讲。手算一个残差的方向导数，再沿四层网络反传。最后用二阶导数证明损失凸。每次落笔先写清输入、输出和矩阵形状。",
+    refs: [
+      [1, 6],
+      [2, 11],
+      [3, 1],
+    ],
+  },
+  {
+    title: "再练抽样和条件期望",
+    explain:
+      "读第 4 讲，接上第 6 讲的无偏梯度。先枚举两个样本，再改为一般样本，最后把本轮历史固定。每次展开方差，标出交叉项何时消失。",
+    refs: [
+      [2, 5],
+      [2, 6],
+      [3, 8],
+    ],
+  },
+  {
+    title: "最后比较更新和收敛",
+    explain:
+      "读第 5、6 讲。先在两个坐标上算一步，再用特征值覆盖所有方向，最后加入随机噪声。检查结论控制的是哪一个量，以及步长取到边界时会怎样。",
+    refs: [
+      [3, 2],
+      [3, 4],
+      [3, 7],
+    ],
+  },
+];
+
+function HomeworkIndex() {
+  return (
+    <>
+      <div className="lab-intro">
+        <p>第 2–6 讲 · 书面推导</p>
+        <h1>作业研习</h1>
+        <p>
+          三份作业共 {exercises.length}{" "}
+          道题，从矩阵运算一直走到随机优化。初学时可以先走下面三条练习路线，复习时按原题号查找。题意按原作业重述，页码对应原题
+          PDF。
+        </p>
+      </div>
+      <section className="workbook-path">
+        <h2>三份作业共同考什么？</h2>
+        <p>
+          从题目要求看，反复出现的能力是把定义变成可核对的推导，并指出结论成立的条件。这里的重点依据
+          HW1–3，期末考试的范围和分值仍需以课程通知为准。
+        </p>
+        {sequences.map((s) => (
+          <article key={s.title}>
+            <h3>{s.title}</h3>
+            <p>{s.explain}</p>
+            <ol>
+              {s.refs.map(([b, n]) => (
+                <li key={b + "-" + n}>
+                  <ExerciseLink q={workbooks[b - 1].questions[n - 1]} />
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </section>
+      <section className="workbook-index">
+        <h2>按作业题号查找</h2>
+        <p>
+          先独立写出已知条件和第一步。卡住时展开提示，写完再对照推导。最后合上解答，在「换一道试试」里检查自己能否迁移同一种方法。
+        </p>
+        {workbooks.map((w, i) => (
+          <article key={w.title}>
+            <p className="trail">
+              HW{i + 1} · {w.questions.length} 题
+            </p>
+            <h3>{w.title}</h3>
+            <p>{w.outcome}</p>
+            <ol>
+              {w.questions.map((q) => (
+                <li key={q.href}>
+                  <a href={q.href}>{q.title}</a>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </section>
+      <p className="study-links">
+        <a href="#intro">回到 14 讲学习路线</a>
+      </p>
+    </>
+  );
+}
+
+function Problem({ q }: { q: Exercise }) {
+  const i = exercises.indexOf(q),
+    previous = exercises[i - 1],
+    next = exercises[i + 1];
+  return (
+    <article className="workbook-problem note-content">
+      <p className="trail">
+        <a href="#homework">作业研习</a> / HW{q.book} · 第 {q.number} 题 ·
+        原题第 {q.pages} 页
+      </p>
+      <h1>{q.title}</h1>
+      <p className="problem-readings">
+        先读{" "}
+        {q.readings.map((r) => (
+          <a key={r.href} href={r.href}>
+            第 {r.lecture} 讲 · {r.topic}
+          </a>
+        ))}
+      </p>
+      <h2>题目</h2>
+      <ExerciseText>{q.prompt}</ExerciseText>
+      <details>
+        <summary>起笔提示</summary>
+        <ExerciseText>{q.hint}</ExerciseText>
+      </details>
+      <details>
+        <summary>分步解答</summary>
+        <ExerciseText>{q.solution}</ExerciseText>
+      </details>
+      <h2>换一道试试</h2>
+      <ExerciseText>{q.challenge}</ExerciseText>
+      <details>
+        <summary>核对思路</summary>
+        <ExerciseText>{q.answer}</ExerciseText>
+      </details>
+      <nav className="workbook-turn" aria-label="例题翻页">
+        {previous && <a href={previous.href}>上一题 · {previous.title}</a>}
+        {next ? (
+          <a href={next.href}>下一题 · {next.title}</a>
+        ) : (
+          <a href="#homework">回到作业题目目录</a>
+        )}
+      </nav>
+    </article>
+  );
+}
+
+export default function Homework({ route }: { route: string }) {
+  if (route === "homework") return <HomeworkIndex />;
+  const q = exercises.find((q) => q.href === "#" + route);
+  return q ? (
+    <Problem key={q.href} q={q} />
+  ) : (
+    <section>
+      <h1>未找到例题</h1>
+      <a href="#homework">返回作业研习</a>
+    </section>
+  );
+}

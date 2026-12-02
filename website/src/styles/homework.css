@@ -1,0 +1,74 @@
+.workbook-path,
+.workbook-index,
+.workbook-problem {
+  max-width: 900px;
+}
+.workbook-path > article {
+  border-left: 3px solid var(--accent);
+  padding-left: 1.2rem;
+  margin: 1.25rem 0;
+}
+.workbook-path h3,
+.workbook-index h3 {
+  margin-bottom: 0.4rem;
+}
+.workbook-path p,
+.workbook-index p {
+  line-height: 1.75;
+}
+.workbook-path ol {
+  padding-left: 1.5rem;
+}
+.workbook-path li,
+.workbook-index li,
+.lecture-homework li {
+  padding: 0.2rem 0;
+  line-height: 1.6;
+}
+.problem-number {
+  font-variant-numeric: tabular-nums;
+}
+.workbook-index article {
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0;
+}
+.workbook-index article > .trail {
+  margin: 0;
+}
+.workbook-index ol {
+  columns: 2 17rem;
+  column-gap: 2.5rem;
+  padding-left: 1.6rem;
+}
+.workbook-index li {
+  break-inside: avoid;
+  padding-right: 0.5rem;
+}
+.problem-readings a {
+  display: inline-block;
+  margin-right: 1rem;
+}
+.workbook-problem > details,
+.lecture-homework {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+}
+.workbook-problem summary,
+.lecture-homework summary {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.workbook-problem details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+.workbook-turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+  margin-top: 2rem;
+}
