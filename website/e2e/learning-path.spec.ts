@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test("从首页操作预测、精读、检查理解并续学", async ({ page }) => {
   await page.goto("./#home");
-  await page.getByLabel("模型预测值 w").fill("2");
+  await page
+    .getByRole("slider", { name: "模型预测值 w", exact: true })
+    .fill("2");
   await expect(page.locator(".fit-result strong")).toHaveText("0");
   await page.getByRole("link", { name: "从第 1 讲开始" }).click();
   await page.getByRole("link", { name: "先读 · 从分类器到训练目标" }).click();
