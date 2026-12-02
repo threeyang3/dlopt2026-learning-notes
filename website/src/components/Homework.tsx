@@ -81,6 +81,52 @@ const sequences = [
   },
 ];
 
+function ReadingLinks({ q }: { q: Exercise }) {
+  return q.readings.map((r) => (
+    <a key={r.href} href={r.href}>
+      第 {r.lecture} 讲 · {r.topic}
+    </a>
+  ));
+}
+
+function QuestionDirectory({ readingOnly = false }: { readingOnly?: boolean }) {
+  return (
+    <section className="workbook-index">
+      {readingOnly ? <h1>按题号读讲义</h1> : <h2>按作业题号查找</h2>}
+      <p>
+        {readingOnly
+          ? "对照手里的作业，按题号进入讲义正文。读完合上讲义，自己写出每一步用到的条件。"
+          : "先独立写出已知条件和第一步。卡住时展开提示，写完再对照推导。最后合上解答，在「换一道试试」里检查自己能否迁移同一种方法。"}
+      </p>
+      {workbooks.map((w, i) => (
+        <article key={w.title}>
+          <p className="trail">
+            HW{i + 1} · {w.questions.length} 题
+          </p>
+          <h3>{w.title}</h3>
+          <p>{w.outcome}</p>
+          <ol>
+            {w.questions.map((q) => (
+              <li key={q.href}>
+                {readingOnly ? (
+                  <>
+                    {q.title}
+                    <div className="problem-readings">
+                      <ReadingLinks q={q} />
+                    </div>
+                  </>
+                ) : (
+                  <a href={q.href}>{q.title}</a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 function HomeworkIndex() {
   return (
     <>
@@ -93,6 +139,9 @@ function HomeworkIndex() {
           PDF。
         </p>
       </div>
+      <p>
+        <a href="#homework/readings">按题号读讲义</a>
+      </p>
       <section className="workbook-path">
         <h2>三份作业共同考什么？</h2>
         <p>
@@ -113,28 +162,7 @@ function HomeworkIndex() {
           </article>
         ))}
       </section>
-      <section className="workbook-index">
-        <h2>按作业题号查找</h2>
-        <p>
-          先独立写出已知条件和第一步。卡住时展开提示，写完再对照推导。最后合上解答，在「换一道试试」里检查自己能否迁移同一种方法。
-        </p>
-        {workbooks.map((w, i) => (
-          <article key={w.title}>
-            <p className="trail">
-              HW{i + 1} · {w.questions.length} 题
-            </p>
-            <h3>{w.title}</h3>
-            <p>{w.outcome}</p>
-            <ol>
-              {w.questions.map((q) => (
-                <li key={q.href}>
-                  <a href={q.href}>{q.title}</a>
-                </li>
-              ))}
-            </ol>
-          </article>
-        ))}
-      </section>
+      <QuestionDirectory />
       <p className="study-links">
         <a href="#intro">回到 14 讲学习路线</a>
       </p>
@@ -154,12 +182,7 @@ function Problem({ q }: { q: Exercise }) {
       </p>
       <h1>{q.title}</h1>
       <p className="problem-readings">
-        先读{" "}
-        {q.readings.map((r) => (
-          <a key={r.href} href={r.href}>
-            第 {r.lecture} 讲 · {r.topic}
-          </a>
-        ))}
+        先读 <ReadingLinks q={q} />
       </p>
       <h2>题目</h2>
       <ExerciseText>{q.prompt}</ExerciseText>
@@ -191,6 +214,15 @@ function Problem({ q }: { q: Exercise }) {
 
 export default function Homework({ route }: { route: string }) {
   if (route === "homework") return <HomeworkIndex />;
+  if (route === "homework/readings")
+    return (
+      <>
+        <p className="trail">
+          <a href="#homework">作业研习</a>
+        </p>
+        <QuestionDirectory readingOnly />
+      </>
+    );
   const q = exercises.find((q) => q.href === "#" + route);
   return q ? (
     <Problem key={q.href} q={q} />

@@ -53,6 +53,31 @@ def test_sgd_noise_floor() -> None:
     close(variance, expected, 1e-11)
 
 
+def test_anderson_affine_weights() -> None:
+    # For columns (1, 0), (2, 1), H inverse is [[5, -2], [-2, 1]].
+    inverse_times_ones = [5 - 2, -2 + 1]
+    weights = [v / sum(inverse_times_ones) for v in inverse_times_ones]
+    # Independently minimize ((2-s)^2 + (1-s)^2)/2 in one coordinate.
+    close(weights[0], 1.5)
+    close(weights[1], -0.5)
+    close(((weights[0] + 2 * weights[1]) ** 2 + weights[1] ** 2) / 2, 0.25)
+
+
+def test_conditional_vector_batch() -> None:
+    # Within each history the two independent samples have different noise powers.
+    for truth in ((1, 0), (-2, 3)):
+        batches = []
+        for a, b in product((-1, 1), repeat=2):
+            first = (truth[0] + a, truth[1] + a)
+            second = (truth[0] + 2 * b, truth[1] - b)
+            batches.append(tuple((u + v) / 2 for u, v in zip(first, second)))
+        for j in range(2):
+            close(sum(g[j] for g in batches) / len(batches), truth[j])
+        mse = sum(sum((x - y) ** 2 for x, y in zip(g, truth)) for g in batches) / len(batches)
+        close(mse, (2 + 5) / 4)
+        assert mse < 5 / 2  # The common upper bound can be strict.
+
+
 def test_adafactor_example() -> None:
     G = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]
     r = [sum(x * x for x in row) / len(row) for row in G]
@@ -380,6 +405,8 @@ def main() -> None:
         test_lse_softmax,
         test_strong_convex_contraction,
         test_sgd_noise_floor,
+        test_anderson_affine_weights,
+        test_conditional_vector_batch,
         test_adafactor_example,
         test_sphere_estimator_and_ball_smoothing,
         test_mezo_central_difference,
