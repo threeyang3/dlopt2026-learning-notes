@@ -1,8 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { course, labNames, resource } from "./content/course";
+import { guides, practiceHref } from "./content/path";
+import {
+  LearningHome,
+  CourseIntroduction,
+  LectureGuide,
+  Checkpoint,
+  PracticeGuide,
+  FirstFit,
+  Review,
+} from "./components/LearningPath";
 import { Sources } from "./components/Sources";
 import { GradientLab } from "./labs/GradientLab";
-import { Notes, SupplementNotes } from "./components/Notes";
 import { LearningContext } from "./components/LearningContext";
 import { StochasticLab } from "./labs/StochasticLab";
 import { LinearLab } from "./labs/LinearLab";
@@ -15,6 +24,12 @@ import { ResourcesLab } from "./labs/ResourcesLab";
 import { SupplementCatalog, SupplementSources } from "./components/Supplements";
 import supplements from "./content/supplements.json";
 import { scheduleAnchorScroll } from "./components/anchor-scroll";
+const Notes = lazy(() =>
+  import("./components/Notes").then((m) => ({ default: m.Notes })),
+);
+const SupplementNotes = lazy(() =>
+  import("./components/Notes").then((m) => ({ default: m.SupplementNotes })),
+);
 const LanguageModelsLab = lazy(() =>
   import("./labs/LanguageModelsLab").then((m) => ({
     default: m.LanguageModelsLab,
@@ -47,6 +62,9 @@ function useRoute() {
       history.scrollRestoration = restoration;
     };
   }, []);
+  return route;
+}
+function ReaderAnchor({ route }: { route: string }) {
   useEffect(() => {
     const anchor = routeAnchor(route);
     if (anchor) {
@@ -56,7 +74,7 @@ function useRoute() {
       );
     }
   }, [route]);
-  return route;
+  return null;
 }
 function stored<T>(key: string, fallback: T): T {
   try {
@@ -66,10 +84,13 @@ function stored<T>(key: string, fallback: T): T {
   }
 }
 export function App() {
-  const route = useRoute(),
+  const path = useRoute(),
+    practice = course.find((l) => l.id !== 1 && path === "practice/" + l.id),
+    route = practice?.lab ?? path,
     [theme, setTheme] = useState(() => stored("dlopt-theme", "light")),
     [done, setDone] = useState<number[]>(() => stored("dlopt-progress", [])),
     [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -79,7 +100,7 @@ export function App() {
   }, [theme]);
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [route]);
+  }, [path]);
   function toggle(id: number) {
     const next = done.includes(id)
       ? done.filter((x) => x !== id)
@@ -119,15 +140,23 @@ export function App() {
         </a>
         <nav aria-label="主导航">
           <a aria-current={route === "home" ? "page" : undefined} href="#home">
-            实验首页
+            学习首页
           </a>
           <a aria-current={route === "map" ? "page" : undefined} href="#map">
             课程地图
           </a>
-          <a aria-current={route === "gd" ? "page" : undefined} href="#gd">
-            梯度下降
+          <a
+            aria-current={route === "intro" ? "page" : undefined}
+            href="#intro"
+          >
+            学习路线
           </a>
-          <a href="#sources">资料与核验</a>
+          <a
+            href="#sources"
+            aria-current={route === "sources" ? "page" : undefined}
+          >
+            资料与核验
+          </a>
         </nav>
         <button
           className="mobile-menu-toggle"
@@ -159,14 +188,14 @@ export function App() {
               href="#home"
               onClick={() => setMobileMenuOpen(false)}
             >
-              实验首页
+              学习首页
             </a>
             <a
               aria-current={route === "intro" ? "page" : undefined}
               href="#intro"
               onClick={() => setMobileMenuOpen(false)}
             >
-              课程导论
+              学习路线
             </a>
             <a
               aria-current={route === "map" ? "page" : undefined}
@@ -218,64 +247,61 @@ export function App() {
               {name}
             </a>
           ))}
-          <div className="sidebar-note">
-            先预测，后运行。
-            <br />
-            让每一次参数变化
-            <br />
-            都有数学依据。
-          </div>
         </aside>
         <main id="main" tabIndex={-1}>
+          {practice && <PracticeGuide lecture={practice} />}
+          {!practice && labNames[route] && (
+            <div className="open-lab-guide">
+              {route === "language-models" ? (
+                <>
+                  <p>
+                    从「嵌入查表」开始，切换观察词，核对取出的词向量。继续到「n-gram
+                    计数与生成」，观察上下文如何改变下一个词的分布。
+                  </p>
+                  <a href="#lecture/7">回到第 7 讲 · 注意力</a>
+                </>
+              ) : (
+                <>
+                  <strong>第一次做这个实验？</strong>{" "}
+                  {course
+                    .filter((l) => l.id !== 1 && l.lab === route)
+                    .map((l) => (
+                      <a key={l.id} href={practiceHref(l.id)}>
+                        跟第 {l.id} 讲做一次
+                      </a>
+                    ))}
+                </>
+              )}
+            </div>
+          )}
           <LearningContext lab={route} />
           {route === "home" && (
             <>
-              <GradientLab preview />
-              <section className="home-path">
-                <div>
-                  <h2>从曲率出发，走到大模型训练。</h2>
-                  <p>
-                    14
-                    讲原始笔记构成知识底座。先理解方向与下降，再观察噪声、低秩和系统成本。
-                  </p>
-                  <a className="button primary" href="#intro">
-                    查看课程导论
-                  </a>{" "}
-                  <a className="button" href="#gd">
-                    进入完整 GD 实验室
-                  </a>
-                </div>
-                <ol>
-                  <li>
-                    <a href="#lecture/2">数学语言</a>
-                    <span>梯度 · Hessian · 概率</span>
-                  </li>
-                  <li>
-                    <a href="#gd">优化机制</a>
-                    <span>GD · 动量 · 随机估计</span>
-                  </li>
-                  <li>
-                    <a href="#lecture/8">训练与推理</a>
-                    <span>Attention · 显存 · 通信</span>
-                  </li>
-                </ol>
-              </section>
-              <CourseMap done={done} toggle={toggle} />
+              <LearningHome done={done} />
+              <details
+                open={showPreview}
+                onToggle={(e) => setShowPreview(e.currentTarget.open)}
+              >
+                <summary>预览第 5 讲的梯度下降轨迹</summary>
+                {showPreview && <GradientLab preview />}
+              </details>
             </>
           )}
+          {route === "review" && <Review />}
           {route === "map" && (
             <>
               <div className="lab-intro">
                 <p>课程路径</p>
-                <h1>14 讲，一条可追溯的学习路线。</h1>
+                <h1>课程地图</h1>
                 <p>
-                  进度仅保存在本机。掌握程度由你标记，不将浏览次数当作学会。
+                  按讲次查找笔记、先修知识与实验。第一次学习可以从
+                  <a href="#intro">初学者学习路线</a>开始。
                 </p>
               </div>
               <CourseMap done={done} toggle={toggle} />
             </>
           )}
-          {route === "intro" && <CourseIntroduction />}
+          {route === "intro" && <CourseIntroduction done={done} />}
           {route === "gd" && (
             <>
               <GradientLab />
@@ -284,33 +310,47 @@ export function App() {
           )}
           {lecture && (
             <>
-              <div className="lab-intro">
-                <p>
-                  Lecture {String(lecture.id).padStart(2, "0")} ·{" "}
-                  {lecture.category}
-                </p>
-                <h1>{lecture.english}</h1>
-                <p>{lecture.evidence}</p>
-                {lecture.id === 1 ? (
-                  <a className="button primary" href={"#" + lecture.lab}>
-                    关联实验：{labNames[lecture.lab]}
-                  </a>
-                ) : (
-                  <a className="button primary" href={"#" + lecture.lab}>
-                    打开{labNames[lecture.lab]}实验室
-                  </a>
-                )}{" "}
-                {lecture.id === 1 && (
-                  <a className="button" href="#intro">
-                    课程导论与学习路线
-                  </a>
-                )}{" "}
-                <button onClick={() => toggle(lecture.id)}>
-                  {done.includes(lecture.id) ? "取消掌握标记" : "标记已掌握"}
-                </button>
-              </div>
+              <LectureGuide lecture={lecture} />
+              {lecture.id === 1 && <FirstFit />}
+              <Checkpoint
+                key={lecture.id}
+                lecture={lecture}
+                done={done}
+                toggle={toggle}
+              />
               {(lecture.id === 1 || lecture.id === 7) && <SupplementCatalog />}
-              <Notes id={lecture.id} />
+              {lecture.id === 1 && (
+                <p>
+                  想预览模型内部的加权计算，可进入
+                  <a href="#attention">关联实验：Attention</a>。第 7
+                  讲会逐步介绍它。
+                </p>
+              )}
+              <Suspense fallback={<p role="status">正在载入本讲笔记…</p>}>
+                <Notes
+                  id={lecture.id}
+                  afterReading={
+                    <p className="reading-return">
+                      读完这一节，
+                      <a href={practiceHref(lecture.id)}>
+                        动手验证第 {lecture.id} 讲
+                      </a>
+                      ，或
+                      <a href={"#lecture/" + lecture.id + "/checkpoint"}>
+                        回到检查题
+                      </a>
+                      。
+                    </p>
+                  }
+                />
+                <ReaderAnchor route={route} />
+              </Suspense>
+              <p className="study-links">
+                <a href={practiceHref(lecture.id)}>做本讲练习</a>
+                <a href={"#lecture/" + lecture.id + "/checkpoint"}>
+                  回到本讲检查题
+                </a>
+              </p>
               <Sources ids={[lecture.id]} />
             </>
           )}
@@ -350,7 +390,13 @@ export function App() {
                   打开语言模型实验室
                 </a>
               </div>
-              <SupplementNotes id={supplement.id} />
+              <p>
+                <a href="#lecture/7">补充阅读后进入第 7 讲</a>
+              </p>
+              <Suspense fallback={<p role="status">正在载入补充笔记…</p>}>
+                <SupplementNotes id={supplement.id} />
+                <ReaderAnchor route={route} />
+              </Suspense>
               <SupplementSources id={supplement.id} />
             </>
           )}
@@ -366,6 +412,7 @@ export function App() {
           {route === "resources" && <ResourcesLab />}
           {![
             "home",
+            "review",
             "intro",
             "map",
             "sources",
@@ -379,6 +426,13 @@ export function App() {
               </section>
             )}
 
+          {practice && (
+            <p className="study-links">
+              <a href={"#lecture/" + practice.id + "/checkpoint"}>
+                完成观察，回第 {practice.id} 讲对照解答
+              </a>
+            </p>
+          )}
           <footer>
             DLOpt 2026 Interactive Learning Lab{" "}
             <span>本地计算 · 原始笔记可追溯 · 教学实验</span>
@@ -388,120 +442,6 @@ export function App() {
     </>
   );
 }
-function CourseIntroduction() {
-  const stages = [
-    {
-      title: "先把问题与数学语言说清楚",
-      range: "第 1–4 讲",
-      ids: [1, 2, 3, 4],
-      summary:
-        "从训练目标、梯度与 Hessian，走到矩阵、线性变换、概率、期望和方差。",
-    },
-    {
-      title: "理解优化算法如何更新参数",
-      range: "第 5–6 讲",
-      ids: [5, 6],
-      summary: "比较 GD、动量与加速，再理解随机梯度、批大小、噪声和 Adam。",
-    },
-    {
-      title: "拆开 Transformer 的计算过程",
-      range: "第 7–8 讲",
-      ids: [7, 8],
-      summary:
-        "逐步计算 Attention，并理解 FlashAttention 如何改变中间存储与 IO。",
-    },
-    {
-      title: "理解训练与推理的效率边界",
-      range: "第 9–14 讲",
-      ids: [9, 10, 11, 12, 13, 14],
-      summary:
-        "继续学习优化器状态、低秩与零阶方法、分布式通信、数值精度和 KV Cache。",
-    },
-  ];
-
-  return (
-    <>
-      <div className="lab-intro">
-        <p>课程导论</p>
-        <h1>从优化问题到高效大模型训练</h1>
-        <p>
-          这 14
-          讲不是互不相关的主题清单，而是一条从数学基础、优化算法到模型计算与系统成本的学习主线。
-        </p>
-      </div>
-      <section className="home-path">
-        <div>
-          <h2>建议的学习节奏</h2>
-          <p>
-            每讲先明确目标、变量与适用条件；再读原始笔记并推导关键公式；最后运行对应实验，改变一个参数，解释结果为何变化。
-          </p>
-          <a className="button primary" href="#lecture/1">
-            从第 1 讲开始
-          </a>{" "}
-          <a className="button" href="#map">
-            浏览完整 14 讲
-          </a>
-        </div>
-        <div>
-          <h2>每讲都按这三步走</h2>
-          <ol>
-            <li>
-              <strong>先预测。</strong>
-              <span>写下更新方向、预期趋势与成立条件。</span>
-            </li>
-            <li>
-              <strong>再演算。</strong>
-              <span>跟踪公式中的变量、维度与中间结果。</span>
-            </li>
-            <li>
-              <strong>最后验证。</strong>
-              <span>改变参数，对照计算结果并记录反例。</span>
-            </li>
-          </ol>
-        </div>
-      </section>
-      <section>
-        <div className="section-heading">
-          <h2>课程主线</h2>
-          <span>14 讲 · 4 个阶段</span>
-        </div>
-        <div className="intro-stages">
-          {stages.map((stage) => (
-            <article key={stage.title}>
-              <p className="intro-stage-range">{stage.range}</p>
-              <h2>{stage.title}</h2>
-              <p>{stage.summary}</p>
-              <div className="intro-stage-links">
-                {stage.ids.map((id) => {
-                  const lecture = course.find((item) => item.id === id)!;
-                  return (
-                    <a key={id} href={"#lecture/" + id}>
-                      第 {id} 讲 · {lecture.english}
-                    </a>
-                  );
-                })}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <SupplementCatalog />
-      <section className="notice">
-        <strong>笔记与动态实验的关系</strong>
-        <p>
-          原始 Markdown
-          是课程知识底座；动态实验只对部分核心机制建立可运行的教学模型，不代表整讲内容或真实
-          GPU / 大模型实现都已复现。
-        </p>
-        <p>
-          第 1 讲关联的 Attention 实验用于演示模型计算流程，不是第 1
-          讲的完整实验，也不包含完整 Transformer 的所有组件。
-        </p>
-      </section>
-    </>
-  );
-}
-
 function CourseMap({
   done,
   toggle,
@@ -523,9 +463,9 @@ function CourseMap({
             </span>
             <div>
               <a className="course-title" href={"#lecture/" + l.id}>
-                {l.english}
+                {l.title}
               </a>
-              <p>{l.goals.replace(/\[\[.*?\]\]/g, "相关课程")}</p>
+              <p>{guides[l.id].question}</p>
               <div className="topic-line">
                 {l.topics.slice(0, 4).join(" / ")}
               </div>
@@ -538,18 +478,18 @@ function CourseMap({
                       </a>
                     ))
                   : "无"}{" "}
-                · 课程核心 · partially_verified
+                · 课程核心
               </p>
-              <a href={"#" + l.lab}>
-                {l.id === 1 ? "关联实验：" : "实验："}
-                {labNames[l.lab]}
+              <a href={practiceHref(l.id)}>
+                练习：{l.id === 1 ? "调整一次预测" : labNames[l.lab]}
               </a>{" "}
               <a href={resource(l.note)}>原始 Markdown</a>
-              <p className="muted">{l.id === 9 ? l.scope : ""}</p>
+              {l.id === 9 && <p className="muted">{l.scope}</p>}
             </div>
             <label className="check">
               <input
                 type="checkbox"
+                aria-label={"第 " + l.id + " 讲已掌握"}
                 checked={done.includes(l.id)}
                 onChange={() => toggle(l.id)}
               />

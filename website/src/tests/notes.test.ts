@@ -4,7 +4,7 @@ import {
   headingSlug,
   resolveNoteHref,
 } from "../components/Notes";
-import { noteText } from "../content/course";
+import { noteText } from "../content/note-text";
 
 describe("课程笔记章节链接", () => {
   it("为中文 Markdown 标题生成稳定的 ID", () => {
