@@ -65,7 +65,7 @@ export function GradientLab({ preview = false }: { preview?: boolean }) {
     <>
       <div className="lab-intro">
         <p>Lecture 05 · 确定性优化</p>
-        <h1>{preview ? "让优化的每一步，都看得见。" : "梯度下降实验室"}</h1>
+        {preview ? <h2>梯度下降轨迹预览</h2> : <h1>梯度下降实验室</h1>}
         <p>通过动态实验、公式推导和交互式比较理解深度学习最优化。</p>
       </div>
       <div className="experiment">
@@ -168,7 +168,7 @@ export function GradientLab({ preview = false }: { preview?: boolean }) {
           <Slider
             label="学习率 γ"
             min={0.001}
-            max={0.5}
+            max={1}
             step={0.001}
             value={rate}
             onChange={(n) => change(() => setRate(n))}

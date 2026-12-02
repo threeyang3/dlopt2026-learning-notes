@@ -31,9 +31,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Install CJK fonts for readable Chinese browser evidence
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+        run: bash scripts/install-ci-font.sh
       - run: npx --no-install playwright install chromium
       - run: npm run e2e
         env:

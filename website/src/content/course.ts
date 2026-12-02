@@ -14,13 +14,5 @@ export const labNames: Record<string, string> = {
   inference: "LoRA 与 KV Cache",
   resources: "优化器资源账本",
 };
-export const rawNotes = import.meta.glob("../../../notes/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
-export function noteText(slug: string) {
-  return rawNotes["../../../notes/" + slug + ".md"] ?? "";
-}
 export const resource = (path: string) =>
   import.meta.env.BASE_URL + "resources/" + path;

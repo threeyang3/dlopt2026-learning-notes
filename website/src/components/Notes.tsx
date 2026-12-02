@@ -9,8 +9,13 @@ import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 import { mathOptions } from "../security/math-options";
-import { course, noteText, resource } from "../content/course";
+import { noteText } from "../content/note-text";
+import { course, resource } from "../content/course";
+import { guides } from "../content/path";
 import supplements from "../content/supplements.json";
+
+import { headingSlug } from "../content/heading-slug";
+export { headingSlug };
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
@@ -27,18 +32,6 @@ function nodeText(value: ReactNode): string {
   if (isValidElement<{ children?: ReactNode }>(value))
     return nodeText(value.props.children);
   return "";
-}
-
-export function headingSlug(value: string) {
-  return (
-    value
-      .normalize("NFKC")
-      .trim()
-      .toLowerCase()
-      .replace(/[`*_~]/g, "")
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/^-+|-+$/g, "") || "section"
-  );
 }
 
 function headingTitle(value: string) {
@@ -142,9 +135,21 @@ function headingRenderer(tag: HeadingTag, byLine: Map<number, string>) {
     );
 }
 
-export function Notes({ id }: { id: number }) {
+export function Notes({
+  id,
+  afterReading,
+}: {
+  id: number;
+  afterReading?: ReactNode;
+}) {
   const lecture = course.find((l) => l.id === id)!;
-  return <NoteDocument slug={lecture.slug} lectureId={id} />;
+  return (
+    <NoteDocument
+      slug={lecture.slug}
+      lectureId={id}
+      afterReading={afterReading}
+    />
+  );
 }
 export function SupplementNotes({ id }: { id: string }) {
   const entry = supplements.find((s) => s.id === id);
@@ -153,9 +158,11 @@ export function SupplementNotes({ id }: { id: string }) {
 function NoteDocument({
   slug,
   lectureId,
+  afterReading,
 }: {
   slug: string;
   lectureId?: number;
+  afterReading?: ReactNode;
 }) {
   const text = noteText(slug).replace(
     /\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g,
@@ -166,10 +173,19 @@ function NoteDocument({
       return `[${label || anchor || name}](${target})`;
     },
   );
-  const byLine = new Map(
-    buildHeadingIndex(text).map((heading) => [heading.line, heading.id]),
-  );
+  const headings = buildHeadingIndex(text);
+  const byLine = new Map(headings.map((h) => [h.line, h.id]));
   const renderHeading = (tag: HeadingTag) => headingRenderer(tag, byLine);
+  const primaryHeading = lectureId
+    ? guides[lectureId].reading + ". "
+    : undefined;
+  const lines = text.split(/\r?\n/);
+  const sections = headings.filter((h) => lines[h.line - 1].startsWith("## "));
+  const readingIndex = sections.findIndex(
+    (h) => primaryHeading && h.title.startsWith(primaryHeading),
+  );
+  const afterLine =
+    readingIndex >= 0 ? sections[readingIndex + 1]?.line : undefined;
   return (
     <article className="note-content">
       <ReactMarkdown
@@ -178,7 +194,14 @@ function NoteDocument({
         rehypePlugins={[[rehypeKatex, mathOptions]]}
         components={{
           h1: renderHeading("h1"),
-          h2: renderHeading("h2"),
+          h2: (props) => (
+            <>
+              {afterLine &&
+                props.node?.position?.start.line === afterLine &&
+                afterReading}
+              {renderHeading("h2")(props)}
+            </>
+          ),
           h3: renderHeading("h3"),
           h4: renderHeading("h4"),
           h5: renderHeading("h5"),
