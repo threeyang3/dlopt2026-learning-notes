@@ -93,7 +93,7 @@ $$
 
 ### 分步解答
 
-**（1）** 展开平方后，代入[零均值噪声的一阶矩和二阶矩](#lecture/4/给二次损失加噪声时留下哪一项)  $E\varepsilon=0$、 $E\varepsilon^2=\sigma^2$，
+**（1）** 展开平方后，代入[零均值噪声的一阶矩和二阶矩](#lecture/4/给二次损失加噪声时留下哪一项) $E\varepsilon=0$、 $E\varepsilon^2=\sigma^2$，
 $$
 \widetilde\ell(w)
 =\frac a2E(w+\varepsilon)^2

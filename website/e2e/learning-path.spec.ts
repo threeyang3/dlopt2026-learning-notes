@@ -47,9 +47,10 @@ test("共用实验在刷新后返回自己的检查题，第 14 讲衔接结课�
     await expect(page.locator("#checkpoint h2")).toBeInViewport();
   }
   await page.getByRole("link", { name: "进入结课练习" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "结课练习",
-  );
+  await expect(page).toHaveURL(/#review$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^结课练习/ }),
+  ).toBeVisible();
 });
 
 test("圆形目标推荐步长与控件读数和实际一步计算一致", async ({ page }) => {
