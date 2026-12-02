@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+test("从最小二乘的解答直接跳到残差展开的小节", async ({ page }) => {
+  await page.goto("./#homework/1/6");
+  await page.getByText("分步解答", { exact: true }).click();
+  await page.getByRole("link", { name: "残差的平方展开" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "残差和标量复合函数怎样求导",
+      exact: true,
+    }),
+  ).toBeInViewport();
+});
+
 test("按原题号进入讲义可练习证明", async ({ page }) => {
   await page.goto("./#homework");
   await page.getByRole("link", { name: "按题号读讲义" }).click();

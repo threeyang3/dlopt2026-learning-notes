@@ -17,9 +17,9 @@
 $$
 \nabla f(x)=2A^\top(Ax-b),\qquad \nabla^2 f(x)=2A^\top A.
 $$
-对任意 $v\in\mathbb R^d$，有 $v^\top\nabla^2 f(x)v=2\lVert Av\rVert_2^2\ge0$。因此 Hessian 处处半正定， $f$ 在 $\mathbb R^d$ 上凸。
+对任意 $v\in\mathbb R^d$，有 $v^\top\nabla^2 f(x)v=2\lVert Av\rVert_2^2\ge0$。由[Hessian 的半正定判据](#lecture/5/用任意方向检验-hessian)可知，它在每一点都半正定， $f$ 在 $\mathbb R^d$ 上凸。
 
-令 $t_i=y_i a_i^\top x$， $\ell(t)=\log(1+e^{-t})$，则 $h(x)=\frac1n\sum_{i=1}^n\ell(t_i)$。先对标量 $t$ 求导，
+令 $t_i=y_i a_i^\top x$， $\ell(t)=\log(1+e^{-t})$，则 $h(x)=\frac1n\sum_{i=1}^n\ell(t_i)$。用[标量复合函数的求导规则](#lecture/2/残差和标量复合函数怎样求导)，先对标量 $t$ 求导，
 $$
 \ell'(t)=-\frac{1}{1+e^t},\qquad \ell''(t)=\frac{e^t}{(1+e^t)^2}.
 $$
@@ -36,7 +36,7 @@ $A$ 列不满秩时，能仅从 $2A^\top A$ 推出平方损失强凸吗？
 
 ### 核对思路
 
-取非零 $v\in\ker A$，有 $v^\top(2A^\top A)v=0$，因此找不到正的强凸常数。
+取非零 $v\in\ker A$，有 $v^\top(2A^\top A)v=0$，因此找不到正的[强凸常数](#lecture/5/2-凸性-平滑性与曲率)。
 
 ## 2. 曲率差异如何改变梯度下降速度
 
@@ -55,7 +55,7 @@ $A$ 列不满秩时，能仅从 $2A^\top A$ 推出平方损失强凸吗？
 
 **（1）** $f_1=x^2+y^2$ 与 $f_2=10x^2+y^2$ 的 Hessian 分别为 $\mathrm{diag}(2,2)$ 与 $\mathrm{diag}(20,2)$。
 
-这两个 Hessian 均正定。记 $H_i=\nabla^2 f_i$，则最小光滑常数为 $L_i=\lVert H_i\rVert_2=\lambda_{\max}(H_i)$，最大强凸常数为 $\mu_i=\lambda_{\min}(H_i)$。沿对应的单位特征向量均能取到等号，故
+这两个 Hessian 均正定。记 $H_i=\nabla^2 f_i$，则[最小光滑常数](#lecture/5/2-凸性-平滑性与曲率)为 $L_i=\lVert H_i\rVert_2=\lambda_{\max}(H_i)$，最大强凸常数为 $\mu_i=\lambda_{\min}(H_i)$。沿对应的单位特征向量均能取到等号，故
 $$
 (L_1,\mu_1,\kappa_1)=(2,2,1),\qquad (L_2,\mu_2,\kappa_2)=(20,2,10).
 $$
@@ -67,7 +67,7 @@ $$
 x_{k+1}=0,\qquad y_{k+1}=\tfrac9{10}y_k,\qquad
 (x_k,y_k)=\bigl(0,(9/10)^k y_0\bigr)\quad(k\ge1).
 $$
-若 $y_0\ne0$，第一步后到最小点的距离每步乘 $9/10$，函数值每步乘 $81/100$。若 $y_0=0$，第二个问题至多一步到达最小点。
+若 $y_0\ne0$，按[特征方向上的收缩因子](#lecture/5/从一维递推证明所有初值的步长范围)计算，第一步后到最小点的距离每步乘 $9/10$，函数值每步乘 $81/100$。若 $y_0=0$，第二个问题至多一步到达最小点。
 
 ### 换一道试试
 
@@ -75,7 +75,7 @@ $$
 
 ### 核对思路
 
-$L=200$，慢方向的曲率为 $2$，该坐标每步乘 $1-2/200=0.99$。
+$L=200$，慢方向的曲率为 $2$，由[特征方向上的一维递推](#lecture/5/从一维递推证明所有初值的步长范围)，该坐标每步乘 $1-2/200=0.99$。
 
 ## 3. 从一步下降推到平均梯度界
 
@@ -94,7 +94,7 @@ $L=200$，慢方向的曲率为 $2$，该坐标每步乘 $1-2/200=0.99$。
 
 设 $f$ 为 $L$-光滑函数， $f_{\inf}=\inf_x f(x)>-\infty$，步长满足 $0<\gamma\le1/L$。
 
-**（1）** 梯度是 $L$-Lipschitz 的，故沿线段积分有
+**（1）** 梯度是 $L$-Lipschitz 的，沿线段积分可得[下降引理的二次上界](#lecture/5/一步不等式怎样累加成平均梯度界)
 $$
 f(x+s)-f(x)-\nabla f(x)^\top s
 =\int_0^1 [\nabla f(x+ts)-\nabla f(x)]^\top s\,dt
@@ -105,7 +105,7 @@ $$
 f(x_{k+1})\le f(x_k)-\gamma\bigl(1-L\gamma/2\bigr)\lVert \nabla f(x_k)\rVert_2^2 .
 $$
 
-**（2）** 因 $1-L\gamma/2\ge1/2$，将上式从 $k=0$ 加到 $K-1$，相邻函数值相消，得到
+**（2）** 因 $1-L\gamma/2\ge1/2$，将上式从 $k=0$ 加到 $K-1$，[相邻函数值相消](#lecture/5/一步不等式怎样累加成平均梯度界)，得到
 $$
 \tfrac\gamma2\sum_{k=0}^{K-1}\lVert \nabla f(x_k)\rVert_2^2
 \le f(x_0)-f(x_K)\le f(x_0)-f_{\inf}.
@@ -115,7 +115,7 @@ $$
 \frac1K\sum_{k=0}^{K-1}\lVert \nabla f(x_k)\rVert_2^2\le\frac{2(f(x_0)-f_{\inf})}{\gamma K}.
 $$
 
-**（3）** 不能保证。例如 $f(x)=1+\cos x$ 下界为 $0$，且 $\lvert f''(x)\rvert\le1$。从 $x_0=0$ 出发，因 $f'(0)=0$，所有迭代点均为 $0$，函数值始终为 $2$，而 $f(\pi)=0$。
+**（3）** 不能保证。例如 $f(x)=1+\cos x$ 下界为 $0$，且 $\lvert f''(x)\rvert\le1$。从 $x_0=0$ 出发，因 $f'(0)=0$，初值已经是[驻点](#lecture/5/3-梯度下降与驻点)，所有迭代点均为 $0$，函数值始终为 $2$，而 $f(\pi)=0$。
 
 ### 换一道试试
 
@@ -123,7 +123,7 @@ $$
 
 ### 核对思路
 
-最小的平方范数不超过平均值。取正整数 $K\ge 2(f(x_0)-f_{\inf})/(\gamma\varepsilon^2)$ 即可，不能由此指定最后一次迭代就是那个点。
+用[平均梯度平方范数的上界](#lecture/5/一步不等式怎样累加成平均梯度界)，再注意最小的平方范数不超过平均值。取正整数 $K\ge 2(f(x_0)-f_{\inf})/(\gamma\varepsilon^2)$ 即可，不能由此指定最后一次迭代就是那个点。
 
 ## 4. 在特征方向上证明步长范围与收缩率
 
@@ -140,12 +140,12 @@ $$
 
 ### 分步解答
 
-**（1）** 对 $f(x)=\tfrac12 x^\top Qx$，由 $Q=Q^\top$ 得 $\nabla f(x)=Qx$，故 $M=I-\gamma Q$。写 $Q=U\Lambda U^\top$，令 $z_k=U^\top x_k$。左乘 $U^\top$ 得
+**（1）** 对 $f(x)=\tfrac12 x^\top Qx$，由 $Q=Q^\top$ 得 $\nabla f(x)=Qx$，故 $M=I-\gamma Q$。用[正交特征分解](#lecture/2/4-特征值与特征向量)写 $Q=U\Lambda U^\top$，令 $z_k=U^\top x_k$。左乘 $U^\top$ 得
 $$
 z_{k+1}=(I-\gamma\Lambda)z_k,\qquad z_{k,j}=(1-\gamma\lambda_j)^k z_{0,j}.
 $$
 
-**（2）** 所有初值均收敛到 $0$，当且仅当每个方向上都有 $\lvert 1-\gamma\lambda_j\rvert<1$。由于 $0<\mu\le\lambda_j\le L$，这些条件的交集为 $0<\gamma<2/L$。
+**（2）** 所有初值均收敛到 $0$，当且仅当[每个特征方向都收缩](#lecture/5/从一维递推证明所有初值的步长范围)，即每个方向上都有 $\lvert 1-\gamma\lambda_j\rvert<1$。由于 $0<\mu\le\lambda_j\le L$，这些条件的交集为 $0<\gamma<2/L$。
 
 当 $\gamma\ge2/L$ 时，取 $x_0$ 为 $L$ 对应的非零特征向量，其系数交替变号且绝对值不减。
 
@@ -162,7 +162,7 @@ $$
 
 ### 核对思路
 
-两个因子分别为 $1/2$ 与 $-1$。仅当第二个坐标初值为零时才收敛到零，这正是证明里需要“任意初值”的原因。
+两个[特征方向的迭代乘数](#lecture/5/从一维递推证明所有初值的步长范围)分别为 $1/2$ 与 $-1$。仅当第二个坐标初值为零时才收敛到零，这正是证明里需要“任意初值”的原因。
 
 ## 5. 写出 Heavy-ball 与 Nesterov 的两步递推
 
@@ -179,11 +179,11 @@ $$
 
 ### 分步解答
 
-**（1）** 对 $f(x)=\tfrac a2 x^2$ 有 $f'(x)=ax$。Heavy-ball 在 $x_k$ 处取导数，将 $ax_k$ 代入更新式得
+**（1）** 对 $f(x)=\tfrac a2 x^2$ 有 $f'(x)=ax$。[Heavy-ball](#lecture/5/5-病态问题与动量) 在 $x_k$ 处取导数，将 $ax_k$ 代入更新式得
 $$
 x_{k+1}=(1-\gamma a+\beta)x_k-\beta x_{k-1}.
 $$
-Nesterov 先外推至 $y_k=(1+\beta)x_k-\beta x_{k-1}$，再作梯度步。因此
+[Nesterov](#lecture/5/6-nesterov-加速) 先外推至 $y_k=(1+\beta)x_k-\beta x_{k-1}$，再作梯度步。因此
 $$
 x_{k+1}=(1-\gamma a)y_k
 =(1-\gamma a)(1+\beta)x_k-\beta(1-\gamma a)x_{k-1}.
@@ -197,7 +197,7 @@ $$
 
 ### 核对思路
 
-Heavy-ball 到 $1-1/2+1/2=1$。Nesterov 先到 $3/2$，再乘 $1/2$ 得 $3/4$。
+Heavy-ball 到 $1-1/2+1/2=1$。Nesterov [先到外推点](#lecture/5/6-nesterov-加速) $3/2$，再乘 $1/2$ 得 $3/4$。
 
 ## 6. 用取等条件求 Anderson 组合系数
 
@@ -216,7 +216,7 @@ Heavy-ball 到 $1-1/2+1/2=1$。Nesterov 先到 $3/2$，再乘 $1/2$ 得 $3/4$。
 
 记 $G=[\nabla f(x_k),\ldots,\nabla f(x_{k-m})]$ 满列秩， $H=G^\top G$， $\mathbf1$ 为全 $1$ 向量。要求在 $\mathbf1^\top\alpha=1$ 下最小化 $\tfrac12\lVert G\alpha\rVert_2^2=\tfrac12\alpha^\top H\alpha$。
 
-**（1）** $H$ 对称，且任意 $w\ne0$ 均有 $Gw\ne0$，故 $w^\top Hw=\lVert Gw\rVert_2^2>0$。对 $Gu,Gv$ 用欧氏内积的柯西–施瓦茨不等式，
+**（1）** $H$ 对称，且任意 $w\ne0$ 均有 $Gw\ne0$，故 $w^\top Hw=\lVert Gw\rVert_2^2>0$。对 $Gu,Gv$ 用欧氏内积的[柯西–施瓦茨不等式](#lecture/3/在加权内积中判断取等)，
 $$
 (u^\top Hv)^2=\big((Gu)^\top Gv\big)^2
 \le\lVert Gu\rVert_2^2\,\lVert Gv\rVert_2^2=(u^\top Hu)(v^\top Hv).
@@ -229,7 +229,7 @@ $$
 \tfrac12\alpha^\top H\alpha\ge\frac{1}{2\mathbf1^\top H^{-1}\mathbf1}.
 $$
 
-**（3）** 取等要求 $\alpha=cH^{-1}\mathbf1$，而约束给出 $cD=1$。因此
+**（3）** 按[组合系数的取等条件](#lecture/5/从系数约束找到唯一最优组合)，取等要求 $\alpha=cH^{-1}\mathbf1$，而约束给出 $cD=1$。因此
 $$
 \alpha^\star=\frac{H^{-1}\mathbf1}{\mathbf1^\top H^{-1}\mathbf1}.
 $$
@@ -241,7 +241,7 @@ $$
 
 ### 核对思路
 
-$H^{-1}\mathbf1=(1,1/4)^\top$，除以分量和得 $(4/5,1/5)^\top$。目标值为 $2/5$，恰好达到下界。
+$H^{-1}\mathbf1=(1,1/4)^\top$，按[系数和为一的约束](#lecture/5/从系数约束找到唯一最优组合)，除以分量和得 $(4/5,1/5)^\top$。目标值为 $2/5$，恰好达到下界。
 
 ## 7. 分开跟踪 SGD 的均值与均方误差
 
@@ -264,7 +264,7 @@ $H^{-1}\mathbf1=(1,1/4)^\top$，除以分量和得 $(4/5,1/5)^\top$。目标值�
 
 **（1）** 由 $\mathbb E\xi_k=0$ 得 $\mathbb E[x_{k+1}]=r\mathbb E[x_k]$，从而 $\mathbb E[x_k]=r^k x_0\to0$。
 
-**（2）** 将迭代式平方后取期望。由独立性，交叉项含有的 $\mathbb E[x_k\xi_k]=0$，故
+**（2）** [将迭代式平方后取期望](#lecture/6/3-sgd-的收敛图景)。由独立性，交叉项含有的 $\mathbb E[x_k\xi_k]=0$，故
 $$
 \mathbb E[x_{k+1}^2]=r^2\mathbb E[x_k^2]+\gamma^2\sigma^2 .
 $$
@@ -288,7 +288,7 @@ $$
 
 ### 核对思路
 
-系数 $1-a\gamma=0$，所以 $x_{k+1}=-\xi_k/2$。从第一步起均方误差就是 $\sigma^2/4$，与极限公式一致。
+系数 $1-a\gamma=0$，所以 $x_{k+1}=-\xi_k/2$。从第一步起[均方误差](#lecture/6/3-sgd-的收敛图景)就是 $\sigma^2/4$，与极限公式一致。
 
 ## 8. 有条件历史时，小批量怎样降噪
 
@@ -307,7 +307,7 @@ $$
 
 令 $\mathbb E_k[\cdot]=\mathbb E[\cdot\mid\mathcal F_k]$， $g_k=B^{-1}\sum_{b=1}^B v_k^{(b)}$。给定历史 $\mathcal F_k$，各样本梯度条件独立，且条件均值均为 $\nabla f(x_k)$。
 
-**（1）** 由条件期望的线性性，
+**（1）** 由[条件期望的线性性](#lecture/6/批平均的平方范数要展开哪些项)，
 $$
 \mathbb E_k[g_k]=\frac1B\sum_{b=1}^B\mathbb E_k[v_k^{(b)}]=\nabla f(x_k).
 $$
@@ -316,7 +316,7 @@ $$
 $$
 \mathbb E_k[e_b^\top e_c]=\mathbb E_k[e_b]^\top\mathbb E_k[e_c]=0.
 $$
-于是展开平方后仅余对角项，
+于是[展开平方后仅余对角项](#lecture/6/批平均的平方范数要展开哪些项)，
 $$
 \mathbb E_k\big[\lVert g_k-\nabla f(x_k)\rVert_2^2\big]
 =\frac1{B^2}\sum_{b=1}^B\mathbb E_k\big[\lVert v_k^{(b)}-\nabla f(x_k)\rVert_2^2\big]
@@ -329,7 +329,7 @@ $$
 
 ### 核对思路
 
-平均结果仍是原来那一个梯度，均方误差没有下降。不同位置的误差相同，展开中的交叉项通常为正。
+平均结果仍是原来那一个梯度，均方误差没有下降。不同位置的误差相同，展开中的[交叉项](#lecture/6/批平均的平方范数要展开哪些项)通常为正。
 
 ## 9. 用变量代换解释预条件化
 
@@ -346,7 +346,7 @@ $$
 
 ### 分步解答
 
-**（1）** 令 $S=P^{1/2}=S^\top$，则 $S^2=P$。将 $x=Sw$ 代入 $f(x)=\tfrac12 x^\top Qx$，得 $\tilde f(w)=\tfrac12 w^\top SQS w$。因 $SQS$ 对称，
+**（1）** 令 $S=P^{1/2}=S^\top$，则 $S^2=P$。作[变量代换](#lecture/5/换坐标怎样改变曲率)，将 $x=Sw$ 代入 $f(x)=\tfrac12 x^\top Qx$，得 $\tilde f(w)=\tfrac12 w^\top SQS w$。因 $SQS$ 对称，
 $$
 \nabla\tilde f(w)=SQS w=S\nabla f(Sw),\qquad \nabla^2\tilde f(w)=SQS .
 $$
@@ -356,7 +356,7 @@ $$
 x_{k+1}=Sw_k-\gamma S^2\nabla f(x_k)=x_k-\gamma P\nabla f(x_k).
 $$
 
-**（3）** 当 $P=I$ 时，Hessian 为 $Q$，条件数为 $\lambda_{\max}(Q)/\lambda_{\min}(Q)$。
+**（3）** 当 $P=I$ 时，Hessian 为 $Q$，[条件数](#lecture/2/5-条件数与-病态)为 $\lambda_{\max}(Q)/\lambda_{\min}(Q)$。
 
 当 $P=Q^{-1}$ 时， $S=Q^{-1/2}$，Hessian 为 $Q^{-1/2}QQ^{-1/2}=I$，条件数为 $1$。再取 $\gamma=1$，对任意 $x_0$ 均有 $x_1=x_0-Q^{-1}Qx_0=0$。
 
@@ -366,7 +366,7 @@ $$
 
 ### 核对思路
 
-$P^{1/2}QP^{1/2}=\mathrm{diag}(1,2)$，条件数从 $4$ 降为 $2$。
+$P^{1/2}QP^{1/2}=\mathrm{diag}(1,2)$，[换坐标后的条件数](#lecture/5/换坐标怎样改变曲率)从 $4$ 降为 $2$。
 
 ## 10. 从累积量推导 AdaGrad、RMSProp 与 Adam 的步长
 
@@ -393,23 +393,23 @@ $$
 
 ### 分步解答
 
-**（1）** 设 $s_0=0$，每步 $g_t=c\ne0$。AdaGrad 每步累加 $c^2$，故
+**（1）** 设 $s_0=0$，每步 $g_t=c\ne0$。[AdaGrad](#lecture/6/adagrad) 每步累加 $c^2$，故
 $$
 s_t=tc^2,\qquad \lim_{t\to\infty}\frac{\gamma}{\sqrt{s_t}+\delta}
 =\lim_{t\to\infty}\frac{\gamma}{\lvert c\rvert\sqrt t+\delta}=0.
 $$
-RMSProp 满足 $s_t-c^2=\beta(s_{t-1}-c^2)$。因此 $s_t=(1-\beta^t)c^2$，由于 $0\le\beta<1$，
+[RMSProp](#lecture/6/rmsprop) 满足 $s_t-c^2=\beta(s_{t-1}-c^2)$。因此 $s_t=(1-\beta^t)c^2$，由于 $0\le\beta<1$，
 $$
 \lim_{t\to\infty}\frac{\gamma}{\sqrt{s_t}+\delta}=\frac{\gamma}{\lvert c\rvert+\delta}.
 $$
 
-**（2）** 对任意向量梯度，展开 RMSProp 的递推，由 $s_0=0$ 得
+**（2）** 对任意向量梯度，[展开 RMSProp 的递推](#lecture/6/展开历史权重-辨认有效步长)，由 $s_0=0$ 得
 $$
 s_t=(1-\beta)\sum_{j=1}^t\beta^{t-j}(g_j\odot g_j).
 $$
 当前项权重为 $1-\beta$，每向前追溯一步，权重乘 $\beta$，全部权重之和为 $1-\beta^t$。 $\beta$ 越大，当前项权重越小，历史权重的相对衰减越慢。 $\beta=0$ 时只保留当前项。
 
-**（3）** 在题设未作偏差修正的更新中， $m_t$ 以系数 $\beta_1$ 对梯度作指数移动平均，平滑更新方向。 $s_t$ 以系数 $\beta_2$ 对逐坐标的梯度平方作指数移动平均，估计二阶原点矩。分母 $\sqrt{s_t}+\delta$ 据此调节各坐标的步长， $\delta>0$ 保证分母为正。
+**（3）** 在题设[未作偏差修正的 Adam 更新](#lecture/6/展开历史权重-辨认有效步长)中， $m_t$ 以系数 $\beta_1$ 对梯度作指数移动平均，平滑更新方向。 $s_t$ 以系数 $\beta_2$ 对逐坐标的梯度平方作指数移动平均，估计二阶原点矩。分母 $\sqrt{s_t}+\delta$ 据此调节各坐标的步长， $\delta>0$ 保证分母为正。
 
 当 RMSProp 的 $\beta=\beta_2$ 时，两者采用相同的 $s_t$。RMSProp 的更新量为 $-\gamma g_t/(\sqrt{s_t}+\delta)$，Adam 的更新量为 $-\gamma m_t/(\sqrt{s_t}+\delta)$，平方根与除法均逐坐标计算。若再取 $\beta_1=0$，则 $m_t=g_t$，两种更新完全相同。
 
@@ -419,4 +419,4 @@ $$
 
 ### 核对思路
 
-$m_1=(1-\beta_1)c$， $s_1=(1-\beta_2)c^2$，更新为 $-\gamma(1-\beta_1)c/(\sqrt{1-\beta_2}|c|+\delta)$。使用偏差修正会改变第一步。
+$m_1=(1-\beta_1)c$， $s_1=(1-\beta_2)c^2$，更新为 $-\gamma(1-\beta_1)c/(\sqrt{1-\beta_2}|c|+\delta)$。使用[偏差修正](#lecture/6/adam)会改变第一步。
