@@ -1,5 +1,28 @@
 import { test, expect } from "@playwright/test";
 
+test("按原题号进入讲义可练习证明", async ({ page }) => {
+  await page.goto("./#homework");
+  await page.getByRole("link", { name: "按题号读讲义" }).click();
+  await page.reload();
+  const directory = page.locator(".workbook-index");
+  await expect(directory.getByRole("listitem")).toHaveCount(30);
+  await expect(directory.locator('a:not([href^="#lecture/"])')).toHaveCount(0);
+  const entry = directory
+    .getByRole("listitem")
+    .filter({ hasText: "用取等条件求 Anderson 组合系数" });
+  await entry.getByRole("link", { name: /第 5 讲/ }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "从系数约束找到唯一最优组合",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "按题号读讲义",
+  );
+});
+
 test("从目录练题、展开推导和变式并返回对应讲义", async ({ page }) => {
   await page.goto("./#homework");
   const index = page.locator(".workbook-index");
