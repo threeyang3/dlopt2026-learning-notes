@@ -121,6 +121,7 @@ export function LearningHome({ done }: { done: number[] }) {
             </li>
           ))}
         </ol>
+        <a href="#homework">用三份作业练习书面推导</a> ·{" "}
         <a href="#map">按讲次查找笔记和实验</a> ·{" "}
         <a href="#gd">进入完整 GD 实验室</a>
       </section>
@@ -160,6 +161,12 @@ export function CourseIntroduction({ done }: { done: number[] }) {
                 </li>
               ))}
             </ol>
+            {i === 1 && (
+              <p>
+                学完前六讲，可以进入<a href="#homework">作业研习</a>
+                ，从矩阵求导练到随机优化的收敛证明。
+              </p>
+            )}
             {i === 2 && (
               <p>
                 第一次接触词向量或语言模型，可以先读

@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { workbooks, exercises } from "../content/homework";
+import { course } from "../content/course";
+import { noteText } from "../content/note-text";
+import { buildHeadingIndex } from "../components/Notes";
+import { ExerciseText } from "../components/Homework";
+
+describe("作业例题", () => {
+  it("按原题号索引，所有先读链接都命中相应讲次的标题", () => {
+    expect(workbooks.map((w) => w.questions.length)).toEqual([9, 11, 10]);
+    expect(new Set(exercises.map((q) => q.href)).size).toBe(30);
+    for (const q of exercises) {
+      for (const r of q.readings) {
+        const l = course.find((l) => l.id === r.lecture)!;
+        const anchor = decodeURIComponent(r.href.split("/").at(-1)!);
+        expect(
+          buildHeadingIndex(noteText(l.slug)).map((h) => h.id),
+          q.href,
+        ).toContain(anchor);
+      }
+    }
+  });
+  it.each(workbooks)(
+    "题面、提示、解答与变式中的所有公式都能渲染 · $title",
+    (w) => {
+      for (const q of w.questions) {
+        for (const text of [
+          q.prompt,
+          q.hint,
+          q.solution,
+          q.challenge,
+          q.answer,
+        ]) {
+          const rendered = renderToStaticMarkup(
+            <ExerciseText>{text}</ExerciseText>,
+          );
+          expect(rendered, q.href).not.toContain("katex-error");
+          expect(rendered, q.href).not.toContain("$$");
+          if (text.includes("$"))
+            expect(rendered, q.href).toContain('class="katex"');
+          expect(
+            (rendered.match(/class="katex-display"/g) ?? []).length,
+            q.href,
+          ).toBe(
+            text.split("\n").filter((line) => line.trim() === "$$").length / 2,
+          );
+        }
+      }
+    },
+  );
+});
