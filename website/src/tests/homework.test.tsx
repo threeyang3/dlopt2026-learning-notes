@@ -21,6 +21,27 @@ describe("作业例题", () => {
       }
     }
   });
+  it("每题的分步解答与变式解答都能直接打开相应的讲义小节", () => {
+    const sections = new Set(
+      course.flatMap((lecture) =>
+        buildHeadingIndex(noteText(lecture.slug)).map(
+          (heading) => `#lecture/${lecture.id}/${heading.id}`,
+        ),
+      ),
+    );
+    for (const q of exercises) {
+      for (const answer of [q.solution, q.answer]) {
+        const html = renderToStaticMarkup(
+          <ExerciseText>{answer}</ExerciseText>,
+        );
+        const links = Array.from(html.matchAll(/<a href="([^"]+)"/g));
+        expect(links.length, q.href).toBeGreaterThan(0);
+        for (const [, href] of links) {
+          expect(sections, q.href).toContain(decodeURIComponent(href));
+        }
+      }
+    }
+  });
   it.each(workbooks)(
     "题面、提示、解答与变式中的所有公式都能渲染 · $title",
     (w) => {
