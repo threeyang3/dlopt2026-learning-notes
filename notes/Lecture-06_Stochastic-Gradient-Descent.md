@@ -126,7 +126,9 @@ $$
 
 #### 平方后取期望并展开递推
 
-从确定的 $x_0$ 出发， $x_1$ 只用到 $\xi_0$， $x_2$ 只用到 $\xi_0,\xi_1$。递推可见 $x_k$ 只依赖前 $k$ 次噪声，本轮的 $\xi_k$ 独立于这段历史。平方会引入交叉项 $-2r\gamma x_k\xi_k$。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$，便有 $s_{k+1}=r^2s_k+\gamma^2\sigma^2$。每代入一次，旧项就多乘一次 $r^2$，从而
+从确定的 $x_0$ 出发， $x_1$ 只用到 $\xi_0$， $x_2$ 只用到 $\xi_0,\xi_1$。递推可见 $x_k$ 只依赖前 $k$ 次噪声，本轮的 $\xi_k$ 独立于这段历史。平方会引入交叉项 $-2r\gamma x_k\xi_k$。为了计算其期望，把递推逐次代回，可写成 $x_k=r^kx_0-\gamma\sum_{j=0}^{k-1}r^{k-1-j}\xi_j$。两边乘以 $\xi_k$ 再取期望，初值项含 $\mathbb E\xi_k=0$，每个和式项含 $\mathbb E[\xi_j\xi_k]=\mathbb E\xi_j\,\mathbb E\xi_k=0$（$j<k$），所以 $\mathbb E[x_k\xi_k]=0$。
+
+也可以用条件期望验证这一点。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$，便有 $s_{k+1}=r^2s_k+\gamma^2\sigma^2$。每代入一次，旧项就多乘一次 $r^2$，从而
 
 $$
 s_k=r^{2k}x_0^2+\gamma^2\sigma^2\sum_{j=0}^{k-1}r^{2j}.

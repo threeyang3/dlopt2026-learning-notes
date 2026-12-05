@@ -41,7 +41,14 @@ test("从菜单打开习题并按原题号进入讲义", async ({ page, isMobile
   await expect(directory.locator("article > ol > li")).toHaveCount(30);
   await expect(directory.locator('a:not([href^="#lecture/"])')).toHaveCount(0);
   const steps = directory.getByRole("list", { name: "HW3 第 6 题先读小节" });
-  await expect(steps.getByRole("link")).toHaveCount(2);
+  await expect(steps.getByRole("link")).toHaveCount(3);
+  const equality = steps.getByRole("link").first();
+  await expect(equality).toHaveText(/用平方长度判断欧氏内积何时取等/);
+  await equality.click();
+  await expect(
+    page.getByRole("heading", { name: "用平方长度控制内积", exact: true }),
+  ).toBeInViewport();
+  await page.goBack();
   const gram = steps.getByRole("link", { name: /从满列秩证明正定/ });
   await gram.click();
   await expect(
