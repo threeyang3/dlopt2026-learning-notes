@@ -13,13 +13,13 @@
 
 ### 分步解答
 
-将 $f(x)=\lVert Ax-b\rVert_2^2$ 展开为 $x^\top A^\top Ax-2b^\top Ax+b^\top b$，可得
+将 $f(x)=\lVert Ax-b\rVert_2^2$ 按[残差平方的求导方法](#lecture/2/残差和标量复合函数怎样求导)展开为 $x^\top A^\top Ax-2b^\top Ax+b^\top b$，可得
 $$
 \nabla f(x)=2A^\top(Ax-b),\qquad \nabla^2 f(x)=2A^\top A.
 $$
 对任意 $v\in\mathbb R^d$，有 $v^\top\nabla^2 f(x)v=2\lVert Av\rVert_2^2\ge0$。由[Hessian 的半正定判据](#lecture/5/用任意方向检验-hessian)可知，它在每一点都半正定， $f$ 在 $\mathbb R^d$ 上凸。
 
-令 $t_i=y_i a_i^\top x$， $\ell(t)=\log(1+e^{-t})$，则 $h(x)=\frac1n\sum_{i=1}^n\ell(t_i)$。用[标量复合函数的求导规则](#lecture/2/残差和标量复合函数怎样求导)，先对标量 $t$ 求导，
+令 $t_i=y_i a_i^\top x$， $\ell(t)=\log(1+e^{-t})$，则 $h(x)=\frac1n\sum_{i=1}^n\ell(t_i)$。用[标量复合函数的求导规则](#lecture/2/标量复合损失的一阶与二阶导数)，先对标量 $t$ 求导，
 $$
 \ell'(t)=-\frac{1}{1+e^t},\qquad \ell''(t)=\frac{e^t}{(1+e^t)^2}.
 $$
@@ -36,7 +36,7 @@ $A$ 列不满秩时，能仅从 $2A^\top A$ 推出平方损失强凸吗？
 
 ### 核对思路
 
-取非零 $v\in\ker A$，有 $v^\top(2A^\top A)v=0$，因此找不到正的[强凸常数](#lecture/5/2-凸性-平滑性与曲率)。
+取非零 $v\in\ker A$，有 $v^\top(2A^\top A)v=0$，因此找不到正的[强凸常数](#lecture/5/为什么最大和最小特征值给出精确曲率常数)。
 
 ## 2. 曲率差异如何改变梯度下降速度
 
@@ -55,7 +55,7 @@ $A$ 列不满秩时，能仅从 $2A^\top A$ 推出平方损失强凸吗？
 
 **（1）** $f_1=x^2+y^2$ 与 $f_2=10x^2+y^2$ 的 Hessian 分别为 $\mathrm{diag}(2,2)$ 与 $\mathrm{diag}(20,2)$。
 
-这两个 Hessian 均正定。记 $H_i=\nabla^2 f_i$，则[最小光滑常数](#lecture/5/2-凸性-平滑性与曲率)为 $L_i=\lVert H_i\rVert_2=\lambda_{\max}(H_i)$，最大强凸常数为 $\mu_i=\lambda_{\min}(H_i)$。沿对应的单位特征向量均能取到等号，故
+这两个 Hessian 均正定。记 $H_i=\nabla^2 f_i$，则[最小光滑常数](#lecture/5/为什么最大和最小特征值给出精确曲率常数)为 $L_i=\lVert H_i\rVert_2=\lambda_{\max}(H_i)$，最大强凸常数为 $\mu_i=\lambda_{\min}(H_i)$。沿对应的单位特征向量均能取到等号，故
 $$
 (L_1,\mu_1,\kappa_1)=(2,2,1),\qquad (L_2,\mu_2,\kappa_2)=(20,2,10).
 $$
@@ -140,7 +140,7 @@ $$
 
 ### 分步解答
 
-**（1）** 对 $f(x)=\tfrac12 x^\top Qx$，由 $Q=Q^\top$ 得 $\nabla f(x)=Qx$，故 $M=I-\gamma Q$。用[正交特征分解](#lecture/2/4-特征值与特征向量)写 $Q=U\Lambda U^\top$，令 $z_k=U^\top x_k$。左乘 $U^\top$ 得
+**（1）** 对 $f(x)=\tfrac12 x^\top Qx$，由 $Q=Q^\top$ 得 $\nabla f(x)=Qx$，故 $M=I-\gamma Q$。用[正交特征分解](#lecture/5/从一维递推证明所有初值的步长范围)写 $Q=U\Lambda U^\top$，令 $z_k=U^\top x_k$。左乘 $U^\top$ 得
 $$
 z_{k+1}=(I-\gamma\Lambda)z_k,\qquad z_{k,j}=(1-\gamma\lambda_j)^k z_{0,j}.
 $$
@@ -179,11 +179,11 @@ $$
 
 ### 分步解答
 
-**（1）** 对 $f(x)=\tfrac a2 x^2$ 有 $f'(x)=ax$。[Heavy-ball](#lecture/5/5-病态问题与动量) 在 $x_k$ 处取导数，将 $ax_k$ 代入更新式得
+**（1）** 对 $f(x)=\tfrac a2 x^2$ 有 $f'(x)=ax$。[Heavy-ball](#lecture/5/消去外推点-比较两种动量递推) 在 $x_k$ 处取导数，将 $ax_k$ 代入更新式得
 $$
 x_{k+1}=(1-\gamma a+\beta)x_k-\beta x_{k-1}.
 $$
-[Nesterov](#lecture/5/6-nesterov-加速) 先外推至 $y_k=(1+\beta)x_k-\beta x_{k-1}$，再作梯度步。因此
+[Nesterov](#lecture/5/消去外推点-比较两种动量递推) 先外推至 $y_k=(1+\beta)x_k-\beta x_{k-1}$，再作梯度步。因此
 $$
 x_{k+1}=(1-\gamma a)y_k
 =(1-\gamma a)(1+\beta)x_k-\beta(1-\gamma a)x_{k-1}.
@@ -197,7 +197,7 @@ $$
 
 ### 核对思路
 
-Heavy-ball 到 $1-1/2+1/2=1$。Nesterov [先到外推点](#lecture/5/6-nesterov-加速) $3/2$，再乘 $1/2$ 得 $3/4$。
+Heavy-ball 到 $1-1/2+1/2=1$。Nesterov [先到外推点](#lecture/5/消去外推点-比较两种动量递推) $3/2$，再乘 $1/2$ 得 $3/4$。
 
 ## 6. 用取等条件求 Anderson 组合系数
 
@@ -216,7 +216,7 @@ Heavy-ball 到 $1-1/2+1/2=1$。Nesterov [先到外推点](#lecture/5/6-nesterov-
 
 记 $G=[\nabla f(x_k),\ldots,\nabla f(x_{k-m})]$ 满列秩， $H=G^\top G$， $\mathbf1$ 为全 $1$ 向量。要求在 $\mathbf1^\top\alpha=1$ 下最小化 $\tfrac12\lVert G\alpha\rVert_2^2=\tfrac12\alpha^\top H\alpha$。
 
-**（1）** $H$ 对称，且任意 $w\ne0$ 均有 $Gw\ne0$，故 $w^\top Hw=\lVert Gw\rVert_2^2>0$。对 $Gu,Gv$ 用欧氏内积的[柯西–施瓦茨不等式](#lecture/3/在加权内积中判断取等)，
+**（1）** $H$ 对称，且任意 $w\ne0$ 均有 $Gw\ne0$，故 $w^\top Hw=\lVert Gw\rVert_2^2>0$。对 $Gu,Gv$ 用欧氏内积的[柯西–施瓦茨不等式](#lecture/3/把加权内积写成欧氏内积)，
 $$
 (u^\top Hv)^2=\big((Gu)^\top Gv\big)^2
 \le\lVert Gu\rVert_2^2\,\lVert Gv\rVert_2^2=(u^\top Hu)(v^\top Hv).
@@ -264,7 +264,7 @@ $H^{-1}\mathbf1=(1,1/4)^\top$，按[系数和为一的约束](#lecture/5/从系�
 
 **（1）** 由 $\mathbb E\xi_k=0$ 得 $\mathbb E[x_{k+1}]=r\mathbb E[x_k]$，从而 $\mathbb E[x_k]=r^k x_0\to0$。
 
-**（2）** [将迭代式平方后取期望](#lecture/6/3-sgd-的收敛图景)。由独立性，交叉项含有的 $\mathbb E[x_k\xi_k]=0$，故
+**（2）** [将迭代式平方后取期望](#lecture/6/从均值递推到稳态均方误差)。由独立性，交叉项含有的 $\mathbb E[x_k\xi_k]=0$，故
 $$
 \mathbb E[x_{k+1}^2]=r^2\mathbb E[x_k^2]+\gamma^2\sigma^2 .
 $$
@@ -288,7 +288,7 @@ $$
 
 ### 核对思路
 
-系数 $1-a\gamma=0$，所以 $x_{k+1}=-\xi_k/2$。从第一步起[均方误差](#lecture/6/3-sgd-的收敛图景)就是 $\sigma^2/4$，与极限公式一致。
+系数 $1-a\gamma=0$，所以 $x_{k+1}=-\xi_k/2$。从第一步起[均方误差](#lecture/6/从均值递推到稳态均方误差)就是 $\sigma^2/4$，与极限公式一致。
 
 ## 8. 有条件历史时，小批量怎样降噪
 
@@ -307,7 +307,7 @@ $$
 
 令 $\mathbb E_k[\cdot]=\mathbb E[\cdot\mid\mathcal F_k]$， $g_k=B^{-1}\sum_{b=1}^B v_k^{(b)}$。给定历史 $\mathcal F_k$，各样本梯度条件独立，且条件均值均为 $\nabla f(x_k)$。
 
-**（1）** 由[条件期望的线性性](#lecture/6/批平均的平方范数要展开哪些项)，
+**（1）** 由[条件期望的线性性](#lecture/6/固定采样历史后展开向量误差)，
 $$
 \mathbb E_k[g_k]=\frac1B\sum_{b=1}^B\mathbb E_k[v_k^{(b)}]=\nabla f(x_k).
 $$
@@ -316,7 +316,7 @@ $$
 $$
 \mathbb E_k[e_b^\top e_c]=\mathbb E_k[e_b]^\top\mathbb E_k[e_c]=0.
 $$
-于是[展开平方后仅余对角项](#lecture/6/批平均的平方范数要展开哪些项)，
+于是[展开平方后仅余对角项](#lecture/6/固定采样历史后展开向量误差)，
 $$
 \mathbb E_k\big[\lVert g_k-\nabla f(x_k)\rVert_2^2\big]
 =\frac1{B^2}\sum_{b=1}^B\mathbb E_k\big[\lVert v_k^{(b)}-\nabla f(x_k)\rVert_2^2\big]
@@ -329,7 +329,7 @@ $$
 
 ### 核对思路
 
-平均结果仍是原来那一个梯度，均方误差没有下降。不同位置的误差相同，展开中的[交叉项](#lecture/6/批平均的平方范数要展开哪些项)通常为正。
+平均结果仍是原来那一个梯度，均方误差没有下降。不同位置的误差相同，展开中的[交叉项](#lecture/6/固定采样历史后展开向量误差)通常为正。
 
 ## 9. 用变量代换解释预条件化
 
@@ -356,7 +356,7 @@ $$
 x_{k+1}=Sw_k-\gamma S^2\nabla f(x_k)=x_k-\gamma P\nabla f(x_k).
 $$
 
-**（3）** 当 $P=I$ 时，Hessian 为 $Q$，[条件数](#lecture/2/5-条件数与-病态)为 $\lambda_{\max}(Q)/\lambda_{\min}(Q)$。
+**（3）** 当 $P=I$ 时，Hessian 为 $Q$，[条件数](#lecture/5/换坐标怎样改变曲率)为 $\lambda_{\max}(Q)/\lambda_{\min}(Q)$。
 
 当 $P=Q^{-1}$ 时， $S=Q^{-1/2}$，Hessian 为 $Q^{-1/2}QQ^{-1/2}=I$，条件数为 $1$。再取 $\gamma=1$，对任意 $x_0$ 均有 $x_1=x_0-Q^{-1}Qx_0=0$。
 
@@ -393,12 +393,12 @@ $$
 
 ### 分步解答
 
-**（1）** 设 $s_0=0$，每步 $g_t=c\ne0$。[AdaGrad](#lecture/6/adagrad) 每步累加 $c^2$，故
+**（1）** 设 $s_0=0$，每步 $g_t=c\ne0$。[AdaGrad](#lecture/6/展开历史权重-辨认有效步长) 每步累加 $c^2$，故
 $$
 s_t=tc^2,\qquad \lim_{t\to\infty}\frac{\gamma}{\sqrt{s_t}+\delta}
 =\lim_{t\to\infty}\frac{\gamma}{\lvert c\rvert\sqrt t+\delta}=0.
 $$
-[RMSProp](#lecture/6/rmsprop) 满足 $s_t-c^2=\beta(s_{t-1}-c^2)$。因此 $s_t=(1-\beta^t)c^2$，由于 $0\le\beta<1$，
+[RMSProp](#lecture/6/展开历史权重-辨认有效步长) 满足 $s_t-c^2=\beta(s_{t-1}-c^2)$。因此 $s_t=(1-\beta^t)c^2$，由于 $0\le\beta<1$，
 $$
 \lim_{t\to\infty}\frac{\gamma}{\sqrt{s_t}+\delta}=\frac{\gamma}{\lvert c\rvert+\delta}.
 $$
