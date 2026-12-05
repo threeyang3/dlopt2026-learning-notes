@@ -35,18 +35,29 @@
 .workbook-index article > .trail {
   margin: 0;
 }
-.workbook-index ol {
+.workbook-index article > ol {
   columns: 2 17rem;
   column-gap: 2.5rem;
   padding-left: 1.6rem;
 }
-.workbook-index li {
+.workbook-index article > ol > li {
   break-inside: avoid;
   padding-right: 0.5rem;
 }
+.problem-readings {
+  padding-inline-start: 1.6rem;
+  margin: 0.35rem 0 1rem;
+}
 .problem-readings a {
-  display: inline-block;
-  margin-right: 1rem;
+  display: block;
+}
+.problem-readings li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reading-lecture {
+  white-space: nowrap;
+  font-size: 0.87em;
 }
 .workbook-problem > details,
 .lecture-homework {

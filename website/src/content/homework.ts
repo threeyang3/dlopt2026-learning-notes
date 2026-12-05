@@ -1,17 +1,14 @@
 import hw1 from "../../workbook/hw1.md?raw";
 import hw2 from "../../workbook/hw2.md?raw";
 import hw3 from "../../workbook/hw3.md?raw";
-import { course } from "./course";
-import { headingSlug } from "./heading-slug";
 
-function readingLink(reference: string) {
-  const [lecture, section] = reference.split(".").map(Number);
-  const topic = course.find((l) => l.id === lecture)?.topics[section - 1];
-  if (!topic) throw Error("题目引用了未知小节 " + reference);
-  const anchor = headingSlug(section + ". " + topic);
+function readingLink(line: string) {
+  const match = /^- \[([^\]]+)\]\(#lecture\/(\d+)\/([^\s)]+)\)$/.exec(line);
+  if (!match) throw Error("无效的先读小节链接 " + line);
+  const [, task, lecture, anchor] = match;
   return {
-    lecture,
-    topic,
+    lecture: Number(lecture),
+    task,
     href: "#lecture/" + lecture + "/" + encodeURIComponent(anchor),
   };
 }
@@ -27,7 +24,7 @@ function questions(book: number, markdown: string) {
           .split(/^### (?:题目|起笔提示|分步解答|换一道试试|核对思路)\s*$/m)
           .map((s) => s.trim());
       const metadata =
-        /^## (\d+)\. (.+)\n+原题页码 ([\d–]+)\n先读小节 ([\d.,]+)$/.exec(
+        /^## (\d+)\. (.+)\n+原题页码 ([\d–]+)\n先读小节\n([\s\S]+)$/.exec(
           header,
         );
       if (
@@ -47,7 +44,7 @@ function questions(book: number, markdown: string) {
         number,
         title: metadata[2],
         pages: metadata[3],
-        readings: metadata[4].split(",").map(readingLink),
+        readings: metadata[4].split("\n").map(readingLink),
         prompt,
         hint,
         solution,
