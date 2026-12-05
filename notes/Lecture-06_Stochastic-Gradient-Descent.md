@@ -39,14 +39,14 @@ $$
 
 设 $Z_i$ 是第 $i$ 个训练样本，边缘分布都为 $\mathcal D$。固定参数 $w$，记 $L_i=\ell(w;Z_i)$，真实风险 $R(w)=\mathbb E_{\mathcal D}\ell(w;Z)$，经验风险 $\widehat R_n(w)=n^{-1}\sum_i L_i$。只要损失可积，对平均值取期望就得到 $n^{-1}\sum_i\mathbb E L_i=R(w)$。此步只用期望的线性性。
 
-方差要先平方。若损失有有限方差 $\tau^2$，则
+求方差时先中心化。令 $D_i=L_i-R(w)$，则 $\widehat R_n(w)-R(w)=n^{-1}\sum_i D_i$。展开平方时每一项 $D_i^2$ 出现一次，每个不同下标的乘积出现两次。取期望后， $\mathbb E[D_iD_j]$ 就是协方差。若各项损失有相同的有限方差 $\tau^2$，则
 
 $$
 \mathrm{Var}(\widehat R_n(w))
 =\frac{n\tau^2+2\sum_{i<j}\mathrm{Cov}(L_i,L_j)}{n^2}.
 $$
 
-独立抽样能让交叉协方差为零，两两不相关也足够，此时方差是 $\tau^2/n$。反过来，把同一份观测复印 $n$ 份，均值仍然无偏，方差却保持 $\tau^2$。
+独立抽样能让交叉协方差为零，两两不相关也足够，此时方差是 $\tau^2/n$。从展开式看，在相同边缘方差的前提下，这一等式的准确条件是所有不同下标对的协方差之和为零。反过来，把同一份观测复印 $n$ 份，均值仍然无偏，方差却保持 $\tau^2$。
 
 #### 用同一批数据选参数时
 
@@ -82,7 +82,7 @@ $$
 2\sum_{b<c}\mathbb E_k[e_b^\top e_c]\right).
 $$
 
-对不同样本，条件独立使交叉项等于 $(\mathbb E_k e_b)^\top(\mathbb E_k e_c)=0$。因此精确值为各自二阶矩之和除以 $B^2$。即使各项不同，只要每项至多 $\sigma^2$，结果就至多 $\sigma^2/B$。
+对不同样本 $b,c$，内积是各坐标乘积之和。给定历史后，第 $j$ 个乘积的条件期望分解为 $\mathbb E_k[e_{b,j}]\,\mathbb E_k[e_{c,j}]$，两个条件均值都为零。这里用到的是样本之间的条件独立，同一样本的各坐标可以相关。各坐标相加，交叉项等于 $(\mathbb E_k e_b)^\top(\mathbb E_k e_c)=0$。因此精确值为各自二阶矩之和除以 $B^2$。即使各项不同，只要每项至多 $\sigma^2$，结果就至多 $\sigma^2/B$。
 
 若整个批次共享同一份噪声，即每个 $e_b=e$，则平均误差仍是 $e$。只要 $\mathbb E_k\|e\|^2>0$，交叉项同样等于这个正数，扩大批量也无法降低该条件均方误差。在随机梯度实验里，单坐标方差与整个二维噪声的平方长度期望相差一个维数因子，核对数值时先看页面标的是哪个量。
 
@@ -126,7 +126,7 @@ $$
 
 #### 平方后取期望并展开递推
 
-平方会引入交叉项 $-2r\gamma x_k\xi_k$。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$，便有 $s_{k+1}=r^2s_k+\gamma^2\sigma^2$。每代入一次，旧项就多乘一次 $r^2$，从而
+从确定的 $x_0$ 出发， $x_1$ 只用到 $\xi_0$， $x_2$ 只用到 $\xi_0,\xi_1$。递推可见 $x_k$ 只依赖前 $k$ 次噪声，本轮的 $\xi_k$ 独立于这段历史。平方会引入交叉项 $-2r\gamma x_k\xi_k$。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$，便有 $s_{k+1}=r^2s_k+\gamma^2\sigma^2$。每代入一次，旧项就多乘一次 $r^2$，从而
 
 $$
 s_k=r^{2k}x_0^2+\gamma^2\sigma^2\sum_{j=0}^{k-1}r^{2j}.

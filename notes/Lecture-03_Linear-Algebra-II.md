@@ -77,6 +77,8 @@ J_{ij}=\frac{\delta_{ij}e^{z_i}D-e^{z_i}e^{z_j}}{D^2}
 =p_i(\delta_{ij}-p_j).
 $$
 
+把分量导数装回一个矩阵时，分别看 $p_i\delta_{ij}$ 和 $p_ip_j$。前者只有对角元非零，后者是列向量与自身的外积，所以 $J=\mathrm{diag}(p)-pp^\top$。两项的行数与列数都等于类别数。
+
 若上一层是 $z=Wx+b$，微小扰动满足 $dp=J\,dz$。固定参数、只动输入时 $dz=W\,dx$。只动偏置时 $dz=db$。读出两个雅可比 $JW$ 和 $J$。若 $W$ 有 $m$ 行、 $n$ 列，它们的形状分别为 $m\times n$ 和 $m\times m$。
 
 只把第 $a$ 行第 $b$ 列的权重增加 $t$，就等于让 $z_a$ 增加 $t x_b$，其他分量不动。因此 $\partial p_i/\partial W_{ab}=J_{ia}x_b$。可用 $p_1+\cdots+p_m=1$ 自检：任意一个权重改变时，各输出分量的导数之和应为零。
@@ -96,6 +98,10 @@ $$
 #### 从单个权重读出梯度的形状
 
 为什么权重梯度是外积？单看一层 $h=Wx$，记 $\delta_i=\partial L/\partial h_i$。保持输入固定，只动 $W_{ij}$。从 $h_i=\sum_j W_{ij}x_j$ 可见，只有第 $i$ 个输出变化，变化率是 $x_j$。因此 $\partial L/\partial W_{ij}=\delta_i x_j$，把所有行列排回矩阵就得到 $\delta x^\top$。相似地，只动输入 $x_j$ 会影响每个 $h_i$，累加各条路径得 $\partial L/\partial x_j=\sum_i W_{ij}\delta_i$，即 $W^\top\delta$ 的第 $j$ 个分量。
+
+#### 逐层传回误差并核对梯度形状
+
+把这条规则叠到更深的网络时，先记第 $j$ 层收到的激活后梯度 $u_j=\nabla_{z_j}L$，再记穿过激活后的 $\delta_j=u_j\odot\sigma'(h_j)$。这一层写下 $\delta_j z_{j-1}^\top$，再把 $W_j^\top\delta_j$ 交给上一层作 $u_{j-1}$。末层若直接输出线性值，就以损失对输出的梯度作为该层的 $\delta$。逐层可用“本层输出宽度乘以上一层输出宽度”检查权重梯度。
 
 ## 3. 内积、正交与正定
 
@@ -154,7 +160,7 @@ $$
 
 ### 用平方根选择坐标
 
-对称正定 $A=U\Lambda U^\top$ 的特征值都为正。在各特征方向上把长度乘以 $\sqrt{\lambda_i}$，再回到原坐标，得到 $S=U\,\mathrm{diag}(\sqrt{\lambda_i})U^\top$。它仍对称正定。乘两次时中间 $U^\top U=I$，故 $S^2=A$。逆矩阵只需将每个 $\sqrt{\lambda_i}$ 换成倒数。例如 $A=\mathrm{diag}(9,4)$ 时 $S=\mathrm{diag}(3,2)$。
+对称正定 $A=U\Lambda U^\top$ 的特征值都为正。在各特征方向上把长度乘以 $\sqrt{\lambda_i}$，再回到原坐标，得到 $S=U\,\mathrm{diag}(\sqrt{\lambda_i})U^\top$。转置这个乘积时，中间的实对角阵保持不变，故 $S^\top=S$。对任意 $v\ne0$，令 $z=U^\top v$，正交性保证 $z\ne0$。于是 $v^\top Sv=\sum_i\sqrt{\lambda_i}\,z_i^2>0$，因为至少一个坐标非零。乘两次时中间 $U^\top U=I$，故 $S^2=A$。逆矩阵只需将每个 $\sqrt{\lambda_i}$ 换成倒数。例如 $A=\mathrm{diag}(9,4)$ 时 $S=\mathrm{diag}(3,2)$。
 
 #### 把乘积送到对称矩阵的特征基
 
