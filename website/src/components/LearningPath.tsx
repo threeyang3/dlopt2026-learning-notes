@@ -163,7 +163,7 @@ export function CourseIntroduction({ done }: { done: number[] }) {
             </ol>
             {i === 1 && (
               <p>
-                学完前六讲，可以进入<a href="#homework">作业研习</a>
+                学完前六讲，可以进入<a href="#homework">作业习题</a>
                 ，从矩阵求导练到随机优化的收敛证明。
               </p>
             )}
