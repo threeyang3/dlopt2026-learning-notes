@@ -73,13 +73,15 @@ $$
 
 ### 换坐标怎样改变曲率
 
-以 $f(x)=x^\top Qx/2$、 $Q$ 对称正定为例。令 $x=Sw$，其中 $S=P^{1/2}$ 是正定矩阵 $P$ 的对称平方根。先在同一行写出两个坐标的微分： $dx=S\,dw$，所以 $df=\nabla f(x)^\top S\,dw$，即 $\nabla_w f(Sw)=S^\top\nabla f(x)$。代入 $\nabla f(x)=Qx$ 和 $x=Sw$，梯度即 $S^\top QS w$。它对 $w$ 是线性映射，再求导时留下系数矩阵 $S^\top QS$。在 $w$ 中走一个普通梯度步，左乘 $S$ 回到原坐标，该步位移就是 $-\gamma SS^\top\nabla f(x)=-\gamma P\nabla f(x)$。
+以 $f(x)=x^\top Qx/2$、 $Q$ 对称正定为例。令 $x=Sw$，其中 $S=P^{1/2}$ 是正定矩阵 $P$ 的对称平方根。先在同一行写出两个坐标的微分： $dx=S\,dw$，所以 $df=\nabla f(x)^\top S\,dw$，即 $\nabla_w f(Sw)=S^\top\nabla f(x)$。代入 $\nabla f(x)=Qx$ 和 $x=Sw$，梯度即 $S^\top QS w$。它对 $w$ 是线性映射，再求导时留下系数矩阵 $M=S^\top QS$。转置可得 $M^\top=M$。任取 $v\ne0$，因 $S$ 可逆， $Sv\ne0$，故 $v^\top Mv=(Sv)^\top Q(Sv)>0$。这样新 Hessian 仍然正定，可以比较它的最大与最小特征值。
+
+在 $w$ 中走一个普通梯度步，左乘 $S$ 回到原坐标，该步位移就是 $-\gamma SS^\top\nabla f(x)=-\gamma P\nabla f(x)$。
 
 #### 比较预条件化前后的条件数
 
 对任意正定 $Q=U\Lambda U^\top$，先在 $P=I$ 时读出条件数 $\lambda_{\max}(Q)/\lambda_{\min}(Q)$。再设 $P=Q^{-1}$，其对称平方根是 $S=U\Lambda^{-1/2}U^\top$。逐个特征方向相乘， $S^\top QS$ 的特征值是 $\lambda_i^{-1/2}\lambda_i\lambda_i^{-1/2}=1$。回到原坐标，同一个更新把 $x_k$ 变成 $x_k-\gamma Q^{-1}Qx_k$。
 
-例如 $Q=\mathrm{diag}(1,9)$。取 $P=I$ 时条件数为 9。取 $S=\mathrm{diag}(1,1/3)$ 时新 Hessian 为 $I$，两个方向的曲率都变为 1。一般情形也有 $PQ=I$，所以取 $\gamma=1$ 时，上式将任意初值一步送到原点。
+例如 $Q=\mathrm{diag}(1,9)$。取 $P=I$ 时条件数为 9。取 $S=\mathrm{diag}(1,1/3)$ 时新 Hessian 为 $I$，两个方向的曲率都变为 1。一般情形也有 $PQ=I$，所以取 $\gamma=1$ 时，上式将任意初值一步送到原点。由于 $Q$ 正定，任意 $x\ne0$ 都有 $f(x)=x^\top Qx/2>0=f(0)$，原点确实是唯一最优点。
 
 ## 3. 梯度下降与驻点
 
@@ -139,7 +141,7 @@ f(x+d)-f(x)-\nabla f(x)^\top d
 \le\tfrac L2\|d\|^2.
 $$
 
-代入 $d=-\gamma g_k$、 $g_k=\nabla f(x_k)$，便有 $f(x_k)-f(x_{k+1})\ge\gamma(1-L\gamma/2)\|g_k\|^2$。若 $0<\gamma\le1/L$，其下降系数至少为 $\gamma/2$。
+代入 $d=-\gamma g_k$、 $g_k=\nabla f(x_k)$。线性项变成 $g_k^\top d=-\gamma\|g_k\|^2$，二次项用到 $\|d\|^2=\gamma^2\|g_k\|^2$。合并两项再移项，便有 $f(x_k)-f(x_{k+1})\ge\gamma(1-L\gamma/2)\|g_k\|^2$。若 $0<\gamma\le1/L$，其下降系数至少为 $\gamma/2$。
 
 #### 把逐步下降量相加
 
@@ -150,7 +152,7 @@ $$
 \le f(x_0)-f(x_K)\le f(x_0)-f_{\inf}.
 $$
 
-除以 $\gamma K/2$ 即得平均梯度平方范数的界。它控制的是驻点条件。例如 $f(t)=\sin t$ 有下界且为 1-光滑，从 $t_0=\pi/2$ 出发梯度一直为零，却停在最大点。
+除以 $\gamma K/2$ 即得平均梯度平方范数的界。它控制的是驻点条件。例如 $f(t)=\sin t$ 的下界为 $-1$。因为 $f'(t)=\cos t$ 且 $|f''(t)|\le1$，对一阶导数用中值定理可得 $|f'(t)-f'(s)|\le|t-s|$，所以它满足 1-光滑条件。从 $t_0=\pi/2$ 出发，梯度一直为零，函数值始终为 1。
 
 若目标是某一步有 $\|g_k\|\le\varepsilon$，先写 $\min_{0\le k<K}\|g_k\|^2\le K^{-1}\sum_{k=0}^{K-1}\|g_k\|^2$。令右边的上界至多为 $\varepsilon^2$，再从不等式解出足够的整数 $K$。
 
@@ -264,7 +266,7 @@ $$
 
 对固定步长的梯度映射，历史残差是历史梯度乘以同一个 $-\gamma$。把历史梯度按列组成 $D$，残差组合的平方范数与 $\|D\alpha\|_2^2$ 仅差常数因子。令 $H=D^\top D$。若 $D$ 满列秩，则对每个 $v\ne0$ 都有 $Dv\ne0$，从而 $v^\top Hv=\|Dv\|_2^2>0$，可以用第 3 讲的加权内积。
 
-先考虑一般的约束 $a^\top\alpha=1$，其中 $a\ne0$。要给目标 $\alpha^\top H\alpha/2$ 找下界，试着把约束写成同一内积：令 $u=H^{-1}a$，就有 $u^\top H\alpha=1$。于是
+先考虑一般的约束 $a^\top\alpha=1$，其中 $a\ne0$。要给目标 $\alpha^\top H\alpha/2$ 找下界，试着把约束写成同一内积：令 $u=H^{-1}a$，由 $H^\top=H$ 得 $u^\top H\alpha=(Hu)^\top\alpha=a^\top\alpha=1$。于是
 
 $$
 1=(u^\top H\alpha)^2
