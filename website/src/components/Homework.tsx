@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -132,7 +133,7 @@ function HomeworkIndex() {
     <>
       <div className="lab-intro">
         <p>第 2–6 讲 · 书面推导</p>
-        <h1>作业研习</h1>
+        <h1>作业习题</h1>
         <p>
           三份作业共 {exercises.length}{" "}
           道题，从矩阵运算一直走到随机优化。初学时可以先走下面三条练习路线，复习时按原题号查找。题意按原作业重述，页码对应原题
@@ -174,10 +175,51 @@ function Problem({ q }: { q: Exercise }) {
   const i = exercises.indexOf(q),
     previous = exercises[i - 1],
     next = exercises[i + 1];
+  const article = useRef<HTMLElement>(null);
+  function rememberReadingLink(event: MouseEvent<HTMLElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>(
+      'details a[href^="#lecture/"]',
+    );
+    if (!link) return;
+    const root = event.currentTarget;
+    history.replaceState(
+      {
+        ...history.state,
+        homeworkReturn: {
+          question: q.href,
+          linkIndex: Array.from(root.querySelectorAll("details a")).indexOf(
+            link,
+          ),
+          open: Array.from(root.querySelectorAll("details"), (d) => d.open),
+        },
+      },
+      "",
+    );
+  }
+  useLayoutEffect(() => {
+    const saved = history.state?.homeworkReturn;
+    if (saved?.question !== q.href || !article.current) return;
+    const link =
+      article.current.querySelectorAll<HTMLAnchorElement>("details a")[
+        saved.linkIndex
+      ];
+    if (!link) return;
+    article.current.querySelectorAll("details").forEach((d, index) => {
+      d.open = saved.open[index] === true;
+    });
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [q.href]);
   return (
-    <article className="workbook-problem note-content">
+    <article
+      ref={article}
+      onClick={rememberReadingLink}
+      className="workbook-problem note-content"
+    >
       <p className="trail">
-        <a href="#homework">作业研习</a> / HW{q.book} · 第 {q.number} 题 ·
+        <a href="#homework">作业习题</a> / HW{q.book} · 第 {q.number} 题 ·
         原题第 {q.pages} 页
       </p>
       <h1>{q.title}</h1>
@@ -218,7 +260,7 @@ export default function Homework({ route }: { route: string }) {
     return (
       <>
         <p className="trail">
-          <a href="#homework">作业研习</a>
+          <a href="#homework">作业习题</a>
         </p>
         <QuestionDirectory readingOnly />
       </>
@@ -229,7 +271,7 @@ export default function Homework({ route }: { route: string }) {
   ) : (
     <section>
       <h1>未找到例题</h1>
-      <a href="#homework">返回作业研习</a>
+      <a href="#homework">返回作业习题</a>
     </section>
   );
 }

@@ -157,7 +157,7 @@ export function App() {
             学习路线
           </a>
           <a href="#homework" aria-current={isHomework ? "page" : undefined}>
-            作业研习
+            作业习题
           </a>
           <a
             href="#sources"
@@ -224,7 +224,7 @@ export function App() {
               aria-current={isHomework ? "page" : undefined}
               onClick={() => setMobileMenuOpen(false)}
             >
-              作业研习
+              作业习题
             </a>
             <span className="mobile-menu-label">动态实验</span>
             {Object.entries(labNames).map(([key, name]) => (
@@ -251,6 +251,9 @@ export function App() {
           <p>学习工作台</p>
           <a href="#map">
             14 讲知识地图 <span>{done.length}/14</span>
+          </a>
+          <a href="#homework" aria-current={isHomework ? "page" : undefined}>
+            作业习题 <span>HW1–3</span>
           </a>
           <h3>动态实验</h3>
           {Object.entries(labNames).map(([key, name]) => (

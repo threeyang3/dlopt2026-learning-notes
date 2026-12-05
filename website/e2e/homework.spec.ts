@@ -1,19 +1,40 @@
 import { test, expect } from "@playwright/test";
 
-test("从最小二乘的解答直接跳到残差展开的小节", async ({ page }) => {
+test("从解答查讲义后，返回到原来的知识点链接", async ({ page }) => {
   await page.goto("./#homework/1/6");
   await page.getByText("分步解答", { exact: true }).click();
-  await page.getByRole("link", { name: "残差的平方展开" }).click();
+  await page.getByText("核对思路", { exact: true }).click();
+  const link = page.getByRole("link", { name: "残差的平方展开" });
+  await link.click();
   await expect(
     page.getByRole("heading", {
       name: "残差和标量复合函数怎样求导",
       exact: true,
     }),
   ).toBeInViewport();
+  await page.goBack();
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "最小二乘的二阶导数" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /下一题/ }).click();
+  await expect(page).toHaveURL(/#homework\/1\/7$/);
+  await expect(page.locator(".workbook-problem details[open]")).toHaveCount(0);
 });
 
-test("按原题号进入讲义可练习证明", async ({ page }) => {
-  await page.goto("./#homework");
+test("从菜单打开习题并按原题号进入讲义", async ({ page, isMobile }) => {
+  await page.goto("./#intro");
+  if (isMobile)
+    await page.getByRole("button", { name: "打开导航菜单" }).click();
+  const navigation = page.getByRole("navigation", {
+    name: isMobile ? "移动主导航" : "主导航",
+    exact: true,
+  });
+  await navigation.getByRole("link", { name: "作业习题" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "作业习题" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "按题号读讲义" }).click();
   await page.reload();
   const directory = page.locator(".workbook-index");
