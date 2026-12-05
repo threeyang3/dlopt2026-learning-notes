@@ -82,21 +82,77 @@ const sequences = [
   },
 ];
 
+function useHomeworkReturn(route: string) {
+  const rootRef = useRef<HTMLElement>(null);
+  function rememberReadingLink(event: MouseEvent<HTMLElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>(
+      'a[href^="#lecture/"]',
+    );
+    if (!link) return;
+    const root = event.currentTarget;
+    const priorReading = !!link.closest(".problem-readings");
+    const links = root.querySelectorAll(
+      priorReading ? ".problem-readings a" : "details a",
+    );
+    history.replaceState(
+      {
+        ...history.state,
+        homeworkReturn: {
+          question: route,
+          priorReading,
+          linkIndex: Array.from(links).indexOf(link),
+          open: Array.from(root.querySelectorAll("details"), (d) => d.open),
+        },
+      },
+      "",
+    );
+  }
+  useLayoutEffect(() => {
+    const saved = history.state?.homeworkReturn;
+    if (saved?.question !== route || !rootRef.current) return;
+    const link = rootRef.current.querySelectorAll<HTMLAnchorElement>(
+      saved.priorReading ? ".problem-readings a" : "details a",
+    )[saved.linkIndex];
+    if (!link) return;
+    rootRef.current.querySelectorAll("details").forEach((d, index) => {
+      d.open = saved.open[index] === true;
+    });
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [route]);
+  return { ref: rootRef, onClick: rememberReadingLink };
+}
+
 function ReadingLinks({ q }: { q: Exercise }) {
-  return q.readings.map((r) => (
-    <a key={r.href} href={r.href}>
-      第 {r.lecture} 讲 · {r.topic}
-    </a>
-  ));
+  return (
+    <ol
+      className="problem-readings"
+      aria-label={`HW${q.book} 第 ${q.number} 题先读小节`}
+    >
+      {q.readings.map((r) => (
+        <li key={r.href}>
+          <a href={r.href}>
+            {r.task}{" "}
+            <span className="reading-lecture">（第 {r.lecture} 讲）</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 function QuestionDirectory({ readingOnly = false }: { readingOnly?: boolean }) {
+  const returnProps = useHomeworkReturn(
+    readingOnly ? "#homework/readings" : "#homework",
+  );
   return (
-    <section className="workbook-index">
+    <section className="workbook-index" {...returnProps}>
       {readingOnly ? <h1>按题号读讲义</h1> : <h2>按作业题号查找</h2>}
       <p>
         {readingOnly
-          ? "对照手里的作业，按题号进入讲义正文。读完合上讲义，自己写出每一步用到的条件。"
+          ? "找到原题号，依次阅读题目下的推导。用浏览器返回，接着读下一步。"
           : "先独立写出已知条件和第一步。卡住时展开提示，写完再对照推导。最后合上解答，在「换一道试试」里检查自己能否迁移同一种方法。"}
       </p>
       {workbooks.map((w, i) => (
@@ -112,9 +168,7 @@ function QuestionDirectory({ readingOnly = false }: { readingOnly?: boolean }) {
                 {readingOnly ? (
                   <>
                     {q.title}
-                    <div className="problem-readings">
-                      <ReadingLinks q={q} />
-                    </div>
+                    <ReadingLinks q={q} />
                   </>
                 ) : (
                   <a href={q.href}>{q.title}</a>
@@ -175,59 +229,18 @@ function Problem({ q }: { q: Exercise }) {
   const i = exercises.indexOf(q),
     previous = exercises[i - 1],
     next = exercises[i + 1];
-  const article = useRef<HTMLElement>(null);
-  function rememberReadingLink(event: MouseEvent<HTMLElement>) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-      return;
-    const link = (event.target as Element).closest<HTMLAnchorElement>(
-      'details a[href^="#lecture/"]',
-    );
-    if (!link) return;
-    const root = event.currentTarget;
-    history.replaceState(
-      {
-        ...history.state,
-        homeworkReturn: {
-          question: q.href,
-          linkIndex: Array.from(root.querySelectorAll("details a")).indexOf(
-            link,
-          ),
-          open: Array.from(root.querySelectorAll("details"), (d) => d.open),
-        },
-      },
-      "",
-    );
-  }
-  useLayoutEffect(() => {
-    const saved = history.state?.homeworkReturn;
-    if (saved?.question !== q.href || !article.current) return;
-    const link =
-      article.current.querySelectorAll<HTMLAnchorElement>("details a")[
-        saved.linkIndex
-      ];
-    if (!link) return;
-    article.current.querySelectorAll("details").forEach((d, index) => {
-      d.open = saved.open[index] === true;
-    });
-    link.focus({ preventScroll: true });
-    link.scrollIntoView({ block: "center", behavior: "instant" });
-  }, [q.href]);
+  const returnProps = useHomeworkReturn(q.href);
   return (
-    <article
-      ref={article}
-      onClick={rememberReadingLink}
-      className="workbook-problem note-content"
-    >
+    <article {...returnProps} className="workbook-problem note-content">
       <p className="trail">
         <a href="#homework">作业习题</a> / HW{q.book} · 第 {q.number} 题 ·
         原题第 {q.pages} 页
       </p>
       <h1>{q.title}</h1>
-      <p className="problem-readings">
-        先读 <ReadingLinks q={q} />
-      </p>
       <h2>题目</h2>
       <ExerciseText>{q.prompt}</ExerciseText>
+      <h2>先读小节</h2>
+      <ReadingLinks q={q} />
       <details>
         <summary>起笔提示</summary>
         <ExerciseText>{q.hint}</ExerciseText>
