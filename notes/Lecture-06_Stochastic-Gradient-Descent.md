@@ -128,7 +128,14 @@ $$
 
 从确定的 $x_0$ 出发， $x_1$ 只用到 $\xi_0$， $x_2$ 只用到 $\xi_0,\xi_1$。递推可见 $x_k$ 只依赖前 $k$ 次噪声，本轮的 $\xi_k$ 独立于这段历史。平方会引入交叉项 $-2r\gamma x_k\xi_k$。为了计算其期望，把递推逐次代回，可写成 $x_k=r^kx_0-\gamma\sum_{j=0}^{k-1}r^{k-1-j}\xi_j$。两边乘以 $\xi_k$ 再取期望，初值项含 $\mathbb E\xi_k=0$，每个和式项含 $\mathbb E[\xi_j\xi_k]=\mathbb E\xi_j\,\mathbb E\xi_k=0$（$j<k$），所以 $\mathbb E[x_k\xi_k]=0$。
 
-也可以用条件期望验证这一点。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$，便有 $s_{k+1}=r^2s_k+\gamma^2\sigma^2$。每代入一次，旧项就多乘一次 $r^2$，从而
+也可以用条件期望验证这一点。在采样前固定历史 $\mathcal F_k$ 时， $x_k$ 已知而 $\mathbb E[\xi_k\mid\mathcal F_k]=0$，故 $\mathbb E[x_k\xi_k]=\mathbb E[x_k\,\mathbb E(\xi_k\mid\mathcal F_k)]=0$。记 $s_k=\mathbb E[x_k^2]$。噪声均值为零，故 $\mathbb E[\xi_k^2]=\mathrm{Var}(\xi_k)=\sigma^2$。对平方展开式取期望即可得到
+
+$$
+s_{k+1}=r^2s_k-2r\gamma\,\mathbb E[x_k\xi_k]+\gamma^2\mathbb E[\xi_k^2]
+=r^2s_k+\gamma^2\sigma^2.
+$$
+
+每代入一次，旧项就多乘一次 $r^2$，从而
 
 $$
 s_k=r^{2k}x_0^2+\gamma^2\sigma^2\sum_{j=0}^{k-1}r^{2j}.
@@ -143,7 +150,16 @@ $$
 =\frac{\gamma\sigma^2}{2\mu-\gamma\mu^2}.
 $$
 
-最小点在零，所以这是参数的均方误差。固定 $\gamma>0$ 且 $\sigma^2>0$ 时，正负偏差的平均趋零，平方偏差的平均却趋于一个正值。小步长时该极限约为 $\gamma\sigma^2/(2\mu)$。把它记作 $s(\gamma)$，商法则给出 $s'(\gamma)=2\sigma^2/[\mu(2-\gamma\mu)^2]>0$。步长从右侧趋近零时，稳态误差趋零，从左侧趋近 $2/\mu$ 时则趋于无穷。
+最小点是零，因此 $s_k$ 正是到最小点的均方误差。记它的极限为 $s_\infty$。有限几何和为 $(1-r^{2k})/(1-r^2)$，代回上节的展开式可得
+
+$$
+s_k=r^{2k}x_0^2+(1-r^{2k})s_\infty,\qquad
+s_k-s_\infty=r^{2k}(x_0^2-s_\infty).
+$$
+
+每一步，均值乘以 $r$，均方误差与稳态值的差乘以 $r^2$。步长很小时，两个因子都接近 1，初值的影响消退得较慢。
+
+固定 $\gamma>0$ 且 $\sigma^2>0$ 时，正负偏差的平均趋零，平方偏差的平均却趋于一个正值。小步长时该极限约为 $\gamma\sigma^2/(2\mu)$。把它记作 $s(\gamma)$，商法则给出 $s'(\gamma)=2\sigma^2/[\mu(2-\gamma\mu)^2]>0$。步长从右侧趋近零时，稳态误差趋零，从左侧趋近 $2/\mu$ 时则趋于无穷。
 
 例如选步长 $\gamma=1/\mu$，让 $r=0$。这时更新直接成为 $x_{k+1}=-\xi_k/\mu$。均值从第一步起为零，均方误差却为 $\sigma^2/\mu^2$，可与上式互相验算。
 
