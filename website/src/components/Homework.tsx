@@ -5,6 +5,9 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { exercises, workbooks, type Exercise } from "../content/homework";
 import { mathOptions } from "../security/math-options";
+import { openHomeworkReading } from "./HomeworkReadingReturn";
+import { SelfCheck, ReviewQueue } from "./HomeworkReview";
+
 import "../styles/homework.css";
 
 export function ExerciseText({ children }: { children: string }) {
@@ -85,29 +88,34 @@ const sequences = [
 function useHomeworkReturn(route: string) {
   const rootRef = useRef<HTMLElement>(null);
   function rememberReadingLink(event: MouseEvent<HTMLElement>) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.target instanceof Element)
+    )
       return;
     const link = (event.target as Element).closest<HTMLAnchorElement>(
       'a[href^="#lecture/"]',
     );
-    if (!link) return;
+    if (!link || link.target || link.hasAttribute("download")) return;
     const root = event.currentTarget;
     const priorReading = !!link.closest(".problem-readings");
     const links = root.querySelectorAll(
       priorReading ? ".problem-readings a" : "details a",
     );
-    history.replaceState(
-      {
-        ...history.state,
-        homeworkReturn: {
-          question: route,
-          priorReading,
-          linkIndex: Array.from(links).indexOf(link),
-          open: Array.from(root.querySelectorAll("details"), (d) => d.open),
-        },
-      },
-      "",
-    );
+    const linkIndex = Array.from(links).indexOf(link);
+    if (linkIndex < 0) return;
+    event.preventDefault();
+    openHomeworkReading(link.hash, {
+      question: route,
+      priorReading,
+      linkIndex,
+      open: Array.from(root.querySelectorAll("details"), (d) => d.open),
+    });
   }
   useLayoutEffect(() => {
     const saved = history.state?.homeworkReturn;
@@ -152,7 +160,7 @@ function QuestionDirectory({ readingOnly = false }: { readingOnly?: boolean }) {
       {readingOnly ? <h1>按题号读讲义</h1> : <h2>按作业题号查找</h2>}
       <p>
         {readingOnly
-          ? "找到原题号，依次阅读题目下的推导。用浏览器返回，接着读下一步。"
+          ? "找到原题号，依次阅读题目下的推导。读完可用讲义里的「返回先读目录」，接着读下一步。"
           : "先独立写出已知条件和第一步。卡住时展开提示，写完再对照推导。最后合上解答，在「换一道试试」里检查自己能否迁移同一种方法。"}
       </p>
       {workbooks.map((w, i) => (
@@ -197,6 +205,8 @@ function HomeworkIndex() {
       <p>
         <a href="#homework/readings">按题号读讲义</a>
       </p>
+      <ReviewQueue />
+
       <section className="workbook-path">
         <h2>三份作业共同考什么？</h2>
         <p>
@@ -230,13 +240,23 @@ function Problem({ q }: { q: Exercise }) {
     previous = exercises[i - 1],
     next = exercises[i + 1];
   const returnProps = useHomeworkReturn(q.href);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  function retry() {
+    returnProps.ref.current?.querySelectorAll("details[open]").forEach((d) => {
+      d.removeAttribute("open");
+    });
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   return (
     <article {...returnProps} className="workbook-problem note-content">
       <p className="trail">
         <a href="#homework">作业习题</a> / HW{q.book} · 第 {q.number} 题 ·
         原题第 {q.pages} 页
       </p>
-      <h1>{q.title}</h1>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {q.title}
+      </h1>
       <h2>题目</h2>
       <ExerciseText>{q.prompt}</ExerciseText>
       <h2>先读小节</h2>
@@ -255,6 +275,8 @@ function Problem({ q }: { q: Exercise }) {
         <summary>核对思路</summary>
         <ExerciseText>{q.answer}</ExerciseText>
       </details>
+      <SelfCheck q={q} onRetry={retry} />
+
       <nav className="workbook-turn" aria-label="例题翻页">
         {previous && <a href={previous.href}>上一题 · {previous.title}</a>}
         {next ? (

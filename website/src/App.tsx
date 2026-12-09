@@ -24,6 +24,7 @@ import { ResourcesLab } from "./labs/ResourcesLab";
 import { SupplementCatalog, SupplementSources } from "./components/Supplements";
 import supplements from "./content/supplements.json";
 import { scheduleAnchorScroll } from "./components/anchor-scroll";
+import { HomeworkReadingReturn } from "./components/HomeworkReadingReturn";
 const Homework = lazy(() => import("./components/Homework"));
 const LectureHomework = lazy(() =>
   import("./components/Homework").then((m) => ({ default: m.LectureHomework })),
@@ -333,6 +334,7 @@ export function App() {
           )}
           {lecture && (
             <>
+              <HomeworkReadingReturn route={route} />
               <LectureGuide lecture={lecture} />
               {lecture.id >= 2 && lecture.id <= 6 && (
                 <Suspense fallback={null}>
