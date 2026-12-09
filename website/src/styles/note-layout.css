@@ -1,3 +1,25 @@
+.homework-reading-return {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.homework-reading-return button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+.homework-reading-return ~ .note-content :is(h1, h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: 4rem;
+}
+
 /* Long hashes and identifiers must not enlarge a mobile layout viewport. */
 .note-content {
   overflow-wrap: anywhere;
@@ -16,4 +38,27 @@
   max-width: 100%;
   overflow-x: auto;
   vertical-align: middle;
+}
+
+.note-equation {
+  display: block;
+  max-width: 100%;
+  margin: 1em 0;
+}
+.note-equation > .katex-display {
+  margin: 0;
+  overscroll-behavior-x: contain;
+}
+.note-equation > .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+.note-equation > .katex-display:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.note-equation-hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
 }

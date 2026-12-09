@@ -120,3 +120,49 @@ test("从目录练题、展开推导和变式并返回对应讲义", async ({ pa
     .click();
   await expect(page).toHaveURL(/#homework\/3\/1$/);
 });
+
+test("讲义内返回保留原题折叠状态、焦点和浏览器前进", async ({ page }) => {
+  await page.goto("./#homework/1/6");
+  await page.getByText("分步解答", { exact: true }).click();
+  await page.getByText("核对思路", { exact: true }).click();
+  const reading = page.getByRole("link", { name: "残差的平方展开" });
+  await reading.click();
+  const heading = page.getByRole("heading", {
+    name: "残差和标量复合函数怎样求导",
+    exact: true,
+  });
+  const back = page.getByRole("button", { name: /返回 HW1 第 6 题/ });
+  await expect(heading).toBeInViewport();
+  await expect(back).toBeInViewport();
+  await expect
+    .poll(async () => (await heading.boundingBox())?.y ?? -1)
+    .toBeGreaterThan(
+      (await back.boundingBox())!.y + (await back.boundingBox())!.height,
+    );
+  await page.reload();
+  await expect(back).toBeInViewport();
+  await back.click();
+  await expect(page).toHaveURL(/#homework\/1\/6$/);
+  await expect(reading).toBeFocused();
+  await expect(page.locator(".workbook-problem details[open]")).toHaveCount(2);
+  await page.goForward();
+  await expect(back).toBeVisible();
+  await page.goto("./#lecture/2");
+  await expect(back).toHaveCount(0);
+});
+
+test("先读目录返回后继续下一小节", async ({ page }) => {
+  await page.goto("./#homework/readings");
+  const steps = page.getByRole("list", { name: "HW3 第 6 题先读小节" });
+  const first = steps.getByRole("link").first();
+  await first.click();
+  await page.getByRole("button", { name: /返回先读目录/ }).click();
+  await expect(first).toBeFocused();
+  await steps.getByRole("link").nth(1).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "把加权内积写成欧氏内积",
+      exact: true,
+    }),
+  ).toBeInViewport();
+});

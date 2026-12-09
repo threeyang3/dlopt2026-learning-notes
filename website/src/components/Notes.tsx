@@ -4,6 +4,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { noteMathSpan } from "./NoteMath";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
@@ -193,6 +194,7 @@ function NoteDocument({
         skipHtml
         rehypePlugins={[[rehypeKatex, mathOptions]]}
         components={{
+          span: noteMathSpan,
           h1: renderHeading("h1"),
           h2: (props) => (
             <>
