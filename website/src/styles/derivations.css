@@ -1,0 +1,359 @@
+.chapter-notes .proof-walkthrough {
+  --proof-line: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  margin: 20px 0 34px;
+  container-type: inline-size;
+}
+.proof-heading,
+.proof-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.proof-question {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--accent);
+  font-weight: 620;
+  text-wrap: pretty;
+}
+.proof-mode,
+.proof-controls button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--proof-line);
+  border-radius: 8px;
+}
+.proof-mode:hover:not(:disabled),
+.proof-controls button:hover:not(:disabled) {
+  background: var(--idea-bg);
+}
+.proof-controls {
+  margin: 14px 0;
+  padding: 6px 8px;
+  background: var(--idea-bg);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.proof-controls button:first-child svg {
+  transform: rotate(180deg);
+}
+.chapter-notes .proof-steps {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.chapter-notes .proof-line {
+  position: relative;
+  padding: 0 0 24px 41px;
+  margin: 0;
+  min-width: 0;
+}
+.chapter-notes .proof-line + .proof-line {
+  margin-top: 0;
+}
+.chapter-notes .proof-line:last-child {
+  padding-bottom: 2px;
+}
+.proof-line:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 33px;
+  bottom: 6px;
+  left: 13px;
+  width: 1px;
+  background: var(--proof-line);
+}
+.step-index {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 27px;
+  height: 27px;
+  background: var(--idea-bg);
+  border: 1px solid var(--proof-line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 650;
+  color: var(--accent);
+}
+.step-title {
+  font-size: 17px;
+  font-weight: 620;
+  color: var(--ink);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.chapter-notes .proof-line p {
+  margin: 7px 0 0;
+  line-height: 1.85;
+}
+.proof-line .note-equation {
+  margin: 10px 0;
+}
+.chapter-notes .proof-line .katex-display {
+  padding-block: 6px;
+}
+.proof-line .note-equation:last-child {
+  margin-bottom: 0;
+}
+.chapter-notes .proof-line .focus-formula {
+  margin: 13px 0;
+}
+.chapter-notes .step-example {
+  margin: 14px 0 0 41px;
+  background: var(--plot);
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: var(--ink-detail);
+  font-size: 15px;
+  line-height: 1.9;
+}
+.step-example strong:first-child,
+.step-substitution strong:first-child {
+  margin-right: 5px;
+  color: var(--teal);
+}
+.proof-figure {
+  margin: 15px 0 8px;
+  padding: 15px 14px 11px;
+  background: linear-gradient(
+    150deg,
+    var(--plot),
+    color-mix(in srgb, var(--idea-bg) 65%, var(--surface))
+  );
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-detail);
+}
+.proof-figure > svg {
+  display: block;
+  width: 100%;
+  max-width: 415px;
+  height: auto;
+  margin: 0 auto;
+  font-family: inherit;
+  font-size: 13px;
+  fill: currentColor;
+}
+.proof-figure figcaption {
+  margin: 9px auto 0;
+  color: var(--ink-detail);
+  font-size: 14px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+@container (max-width:490px) {
+  .proof-heading {
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .proof-question {
+    font-size: 16px;
+  }
+  .proof-mode {
+    padding: 5px 9px;
+  }
+  .proof-mode svg {
+    display: none;
+  }
+  .proof-controls {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .proof-controls button {
+    padding: 4px 8px;
+  }
+  .chapter-notes .proof-line {
+    padding: 0 0 21px;
+  }
+  .chapter-notes .proof-line::before {
+    display: none;
+  }
+  .step-title {
+    padding-left: 34px;
+    font-size: 16px;
+  }
+  .step-index {
+    width: 24px;
+    height: 24px;
+    top: 1px;
+    font-size: 13px;
+  }
+  .chapter-notes .step-example {
+    margin-left: 0;
+    padding: 12px;
+  }
+  .proof-figure {
+    padding: 12px 4px 10px;
+  }
+  .proof-figure figcaption {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+}
+.proof-slider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto 4px;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.proof-slider input[type="range"] {
+  width: min(47%, 230px);
+  margin: 0;
+  min-height: 28px;
+}
+.proof-slider output {
+  color: var(--accent);
+  text-align: left;
+  min-width: 3.4em;
+}
+.proof-values {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.proof-readout {
+  font-weight: 550;
+  color: var(--teal);
+}
+.proof-sum {
+  max-width: 320px;
+  margin: 0 auto 10px;
+}
+.proof-sum > div {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.6fr 1fr 1.5fr;
+  align-items: center;
+  line-height: 2.3;
+}
+.proof-sum > div span:last-child {
+  text-align: left;
+}
+.proof-sum > div:last-child {
+  border-top: 1px solid var(--proof-line);
+  font-weight: 600;
+  color: var(--accent);
+}
+.proof-sum b {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.proof-sum .common {
+  color: var(--teal);
+  background: var(--hint-bg);
+}
+.proof-sum .cancelled {
+  text-decoration: line-through 2px var(--trace);
+  color: var(--muted);
+}
+.proof-figure .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.proof-walkthrough,
+.proof-line {
+  scroll-margin-top: 78px;
+}
+.proof-line[data-current] .step-index {
+  background: var(--action);
+  color: #fff;
+}
+.proof-entry {
+  padding-block: 8px 14px;
+}
+.proof-entry > a {
+  padding-block: 7px;
+}
+.proof-entry > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 3px 8px;
+}
+.proof-entry > div a {
+  display: flex;
+  color: var(--ink-detail);
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  border-radius: 5px;
+}
+.proof-entry > div a:hover {
+  color: var(--accent);
+  background: var(--idea-bg);
+}
+.proof-entry > div span {
+  flex: none;
+  color: var(--accent);
+  border-radius: 50%;
+  background: var(--idea-bg);
+  width: 20px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+.proof-steps .proof-line[hidden] {
+  display: none;
+}
+.proof-steps:has([hidden]) .proof-line:before {
+  display: none;
+}
+@media (max-width: 480px) {
+  .reader-bar .recap-open svg {
+    display: none;
+  }
+  .reader-bar .homework-reading-return ~ .reader-divider {
+    display: none;
+  }
+  .reader-bar .homework-reading-return button {
+    font-size: 12px;
+  }
+  .reader-bar .recap-open {
+    font-size: 13px;
+    min-height: 38px;
+  }
+}
+
+.chapter-notes .parallel-equations {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  gap: 0 1.65em;
+}
+.chapter-notes .parallel-equations .note-equation {
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 400px) {
+  .chapter-notes .proof-line .katex-display {
+    font-size: 0.9em;
+  }
+}

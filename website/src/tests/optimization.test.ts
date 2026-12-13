@@ -5,6 +5,7 @@ import {
   state,
   step,
   trajectory,
+  gradientComparison,
   comparisonLimit,
   trajectoryStatus,
   seeded,
@@ -69,6 +70,65 @@ describe("解析二次函数与优化递推", () => {
         s.value - (rate - (q.L * rate ** 2) / 2) * s.norm ** 2 + 1e-12,
       );
     }
+  });
+});
+describe("独立核验 GD 下降界", () => {
+  const circle: Quadratic = { mu: 1, L: 1, angle: 0, optimum: [0, 0] };
+  it.each(["Heavy-ball", "Nesterov"] as const)(
+    "单独观察 %s 时仍从 GD 第 2 步核验第 3 步",
+    (algorithm) => {
+      const single = gradientComparison(
+        circle,
+        [-4, 3],
+        0.5,
+        0.5,
+        algorithm,
+        false,
+      );
+      const all = gradientComparison(
+        circle,
+        [-4, 3],
+        0.5,
+        0.5,
+        algorithm,
+        true,
+      );
+      expect(single.series.map((run) => run.name)).toEqual([algorithm]);
+      const proof = single.descentAt(2)!;
+      expect(single.series[0].states[2].x).not.toEqual(proof.from.x);
+      expect(proof.from.x).toEqual([-1, 0.75]);
+      expect(proof.to.value).toBeCloseTo(25 / 128);
+      expect(proof.bound).toBeCloseTo(25 / 128);
+      expect(proof).toEqual(all.descentAt(2));
+      expect(all.descentAt(120)).toEqual(all.descentAt(119));
+    },
+  );
+  it("隐藏 GD 时不改变 NAG 的播放上限，GD 越界后不继续核验", () => {
+    const steep = { ...circle, L: 40 };
+    const nag = gradientComparison(
+      steep,
+      [-4, 3],
+      0.08,
+      0.65,
+      "Nesterov",
+      false,
+    );
+    expect(comparisonLimit(nag.series)).toBeLessThan(
+      nag.gd.termination.iteration,
+    );
+    const hb = gradientComparison(
+      steep,
+      [-4, 3],
+      0.1,
+      0.98,
+      "Heavy-ball",
+      false,
+    );
+    const stop = hb.gd.termination.iteration;
+    expect(stop).toBeLessThan(comparisonLimit(hb.series));
+    expect(hb.descentAt(stop - 1)!.to.error).toBeGreaterThan(1e50);
+    expect(hb.descentAt(stop)).toBeNull();
+    expect(hb.descentAt(120)).toBeNull();
   });
 });
 describe("采样、mini-batch 与 Adam", () => {

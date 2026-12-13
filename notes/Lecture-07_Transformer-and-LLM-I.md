@@ -35,25 +35,49 @@ $$
 
 ## 3. Self-Attention
 
-**核心掌握矩阵公式。** 同一序列通过三个线性映射得到
+**核心掌握矩阵公式。** 先盯住一个查询位置。要算这一行输出，先找它能看哪些位置，再按相关程度混合那些位置的值。
+
+**推导 · 因果掩码怎样改变一行注意力？**
+
+**第 1 步 · 先列出每个位置的查询、键和值**
+
+用 $X\in\mathbb R^{N\times d_{\mathrm{model}}}$ 表示 $N$ 个 token，每行一个。用三组线性映射分别产生查询、键和值。
 
 $$
 Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V.
 $$
 
-取 $X\in\mathbb R^{N\times d_{\mathrm{model}}}$， $W_Q,W_K\in\mathbb R^{d_{\mathrm{model}}\times d_k}$、 $W_V\in\mathbb R^{d_{\mathrm{model}}\times d_v}$，则 $Q,K\in\mathbb R^{N\times d_k}$、 $V\in\mathbb R^{N\times d_v}$。
+查询和键要做内积，所以宽度必须相同。取 $W_Q,W_K\in\mathbb R^{d_{\mathrm{model}}\times d_k}$、 $W_V\in\mathbb R^{d_{\mathrm{model}}\times d_v}$，就有 $Q,K\in\mathbb R^{N\times d_k}$、 $V\in\mathbb R^{N\times d_v}$。值的宽度 $d_v$ 可以和 $d_k$ 不同。
 
-缩放点积 attention 为
+**第 2 步 · 算出匹配分数，先遮掉未来位置**
+
+把第 $i$ 行查询与第 $j$ 行键做内积，除以 $\sqrt{d_k}$，控制点积随维数增长造成的数值方差。所有查询与所有键两两配对，得到 $N\times N$ 个分数。
+
+$$
+S_{ij}=\frac{q_i^\top k_j}{\sqrt{d_k}}+M_{ij},
+\qquad
+M_{ij}=\begin{cases}
+0 & j\le i,\\
+-\infty & j>i.
+\end{cases}
+$$
+
+这里 $q_i,k_j$ 分别是对应行转成的列向量。因果掩码保留当前位置及其过去，让未来位置在取指数后变成零。
+
+**代入** 三个词中，第二个词的缩放分数为 $(0,\log 2,\log 3)$。加上掩码后得到 $(0,\log 2,-\infty)$，取指数得到 $(1,2,0)$。
+
+**第 3 步 · 只在可见位置之间分配权重**
+
+同一行的分数取指数后除以该行的和。每行至少要有一个未屏蔽的有限分数，否则整行都是 $-\infty$，分母为零，普通 softmax 未定义。
 
 $$
 \mathrm{Attn}(Q,K,V)
 =\mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
 $$
 
-- $QK^\top$ 每行表示一个 query 对所有 key 的匹配分数。
-- $1/\sqrt{d_k}$ 控制点积随维数增长造成的数值方差。
-- $M$ 可为因果 mask：未来位置设为 $-\infty$，softmax 后权重为 0。
-- softmax 按行归一化，输出形状为 $N\times d_v$；每行必须至少有一个未屏蔽的 key，整行均为 $-\infty$ 会使普通 softmax 未定义。
+左边的权重矩阵有 $N$ 行、 $N$ 列，右乘 $N\times d_v$ 的 $V$，输出形状为 $N\times d_v$。每个查询都得到一个宽度为 $d_v$ 的加权平均。
+
+**算例** 取三个标量值 $(3,6,12)$。第二行权重为 $(1/3,2/3,0)$，输出是 $3/3+2\times6/3=5$。若不遮未来，分母变成 $6$，输出为 $(3+12+36)/6=8.5$。
 
 单个 self-attention 层的主要计算是 $QK^\top$ 和 softmax 权重乘 $V$，复杂度约为
 
@@ -67,27 +91,41 @@ $$
 
 ## 4. 为什么需要多头
 
-**核心掌握结构。** 每个头有自己的 $W_Q^{(i)},W_K^{(i)},W_V^{(i)}$，在不同子空间学习关注模式：
+**核心掌握结构。** 不同的头在不同子空间学习关注模式，可以同时捕捉词法、句法和指代等关系。
+
+**推导 · 多个头各算一份输出，怎样拼回模型宽度？**
+
+**第 1 步 · 让各头分别投影同一份输入**
+
+每个头有自己的 $W_Q^{(i)},W_K^{(i)},W_V^{(i)}$。先在线性投影中选出该头要比较和传递的特征。
 
 $$
 Q_i=XW_Q^{(i)},\qquad
 K_i=XW_K^{(i)},\qquad
-V_i=XW_V^{(i)},
+V_i=XW_V^{(i)}.
 $$
+
+**第 2 步 · 分头计算各自的权重**
+
+每个头独立计算匹配分数和行 softmax，得到自己的加权平均。若每头值向量宽度为 $d_v$，每个头的输出就是 $N\times d_v$。
 
 $$
 \mathrm{head}_i
-=\mathrm{Attn}(Q_i,K_i,V_i),
+=\mathrm{Attn}(Q_i,K_i,V_i).
 $$
 
-再将头拼接并线性映射：
+**第 3 步 · 保持位置不动，沿特征维拼接**
+
+第一个词在各头的结果应放在同一行。拼接 $a$ 个头后，行数仍为 $N$，宽度变为 $ad_v$。再用 $W_O\in\mathbb R^{ad_v\times d_{\mathrm{model}}}$ 混合各头信息，恢复原宽度。
 
 $$
 \mathrm{MHA}(X)
 =\mathrm{Concat}(\mathrm{head}_1,\ldots,\mathrm{head}_a)W_O.
 $$
 
-多头不是简单复制；它让模型同时关注词法、句法、指代等不同关系。头数与每头宽度影响参数、FLOPs 与 KV Cache，见 [[Lecture-14_Efficient-Fine-Tuning-and-Inference#3. 自回归推理与 KV Cache]]。
+**算例** 取 $4$ 个词、 $2$ 个头，每头输出宽度为 $2$。两份 $4\times2$ 的矩阵沿列拼成 $4\times4$，再乘 $4\times4$ 的输出矩阵，每个词仍占一行。
+
+头数与每头宽度影响参数、FLOPs 与 KV Cache，见 [[Lecture-14_Efficient-Fine-Tuning-and-Inference#3. 自回归推理与 KV Cache]]。
 
 ## 5. 位置编码、残差与非线性的必要性
 

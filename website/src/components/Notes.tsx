@@ -4,6 +4,12 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { ProofWalkthrough } from "./ProofWalkthrough";
+import { HomeworkFocus } from "./HomeworkFocus";
+import { sectionPoints } from "../content/homework-focus";
+import { readingLayout } from "../content/reading-layout";
+import { followReadingLink } from "./HomeworkReadingReturn";
+import { Icon } from "./Navigation";
 import { noteMathSpan } from "./NoteMath";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
@@ -15,16 +21,10 @@ import { course, resource } from "../content/course";
 import { guides } from "../content/path";
 import supplements from "../content/supplements.json";
 
-import { headingSlug } from "../content/heading-slug";
-export { headingSlug };
+import { buildHeadingIndex, headingSlug } from "../content/heading-slug";
+export { buildHeadingIndex, headingSlug };
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-
-export interface NoteHeading {
-  line: number;
-  title: string;
-  id: string;
-}
 
 function nodeText(value: ReactNode): string {
   if (typeof value === "string" || typeof value === "number")
@@ -33,48 +33,6 @@ function nodeText(value: ReactNode): string {
   if (isValidElement<{ children?: ReactNode }>(value))
     return nodeText(value.props.children);
   return "";
-}
-
-function headingTitle(value: string) {
-  return value
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/[ \t]+#+[ \t]*$/, "")
-    .replace(/[`*_~]/g, "")
-    .trim();
-}
-
-// A shared, deterministic heading index is used both for rendered IDs and
-// incoming links. Source-line keys avoid mutable counters during React renders.
-export function buildHeadingIndex(markdown: string): NoteHeading[] {
-  const headings: NoteHeading[] = [];
-  const used = new Set<string>();
-  const nextSuffix = new Map<string, number>();
-  let fence: { marker: string; length: number } | undefined;
-  markdown.split(/\r?\n/).forEach((line, index) => {
-    const boundary = /^ {0,3}(`{3,}|~{3,})/.exec(line);
-    if (boundary) {
-      const marker = boundary[1][0];
-      if (!fence) fence = { marker, length: boundary[1].length };
-      else if (fence.marker === marker && boundary[1].length >= fence.length)
-        fence = undefined;
-      return;
-    }
-    if (fence) return;
-    const match = /^ {0,3}#{1,6}[ \t]+(.+?)[ \t]*$/.exec(line);
-    if (!match) return;
-    const title = headingTitle(match[1]);
-    const base = headingSlug(title);
-    let ordinal = nextSuffix.get(base) ?? 1;
-    let id = ordinal === 1 ? base : `${base}-${ordinal}`;
-    while (used.has(id)) {
-      ordinal += 1;
-      id = `${base}-${ordinal}`;
-    }
-    used.add(id);
-    nextSuffix.set(base, ordinal + 1);
-    headings.push({ line: index + 1, title, id });
-  });
-  return headings;
 }
 
 function decodeFragment(value: string) {
@@ -171,45 +129,76 @@ function NoteDocument({
       const target =
         documentHref(name, anchor) ??
         name + ".md" + (anchor ? "#" + encodeURIComponent(anchor) : "");
-      return `[${label || anchor || name}](${target})`;
+      const display =
+        course.find((l) => l.slug === name)?.title ??
+        supplements.find((l) => l.slug === name)?.title;
+      return `[${label || anchor || display || name}](${target})`;
     },
   );
   const headings = buildHeadingIndex(text);
   const byLine = new Map(headings.map((h) => [h.line, h.id]));
   const renderHeading = (tag: HeadingTag) => headingRenderer(tag, byLine);
-  const primaryHeading = lectureId
-    ? guides[lectureId].reading + ". "
-    : undefined;
-  const lines = text.split(/\r?\n/);
-  const sections = headings.filter((h) => lines[h.line - 1].startsWith("## "));
-  const readingIndex = sections.findIndex(
-    (h) => primaryHeading && h.title.startsWith(primaryHeading),
+  const layout = readingLayout(
+    headings,
+    lectureId ?? 0,
+    lectureId ? guides[lectureId].reading : undefined,
   );
-  const afterLine =
-    readingIndex >= 0 ? sections[readingIndex + 1]?.line : undefined;
   return (
-    <article className="note-content">
+    <article className="note-content chapter-notes">
       <ReactMarkdown
         remarkPlugins={[remarkMath, remarkGfm]}
         skipHtml
-        rehypePlugins={[[rehypeKatex, mathOptions]]}
+        rehypePlugins={[layout, [rehypeKatex, mathOptions]]}
         components={{
           span: noteMathSpan,
-          h1: renderHeading("h1"),
-          h2: (props) => (
-            <>
-              {afterLine &&
-                props.node?.position?.start.line === afterLine &&
-                afterReading}
-              {renderHeading("h2")(props)}
-            </>
+          section: ({ node, children, className }) => (
+            <section className={className}>
+              {children}
+              {node?.properties["data-primary"] && afterReading}
+            </section>
           ),
+          div: ({ node, children, ...props }) => {
+            const title = String(node?.properties["data-title"] ?? "");
+            const anchor = node?.properties["data-focus"];
+            const focus = anchor
+              ? sectionPoints(lectureId ?? 0, String(anchor))
+              : undefined;
+            if (props.className === "homework-slot" && focus)
+              return <HomeworkFocus items={focus} />;
+            if (props.className === "proof-walkthrough")
+              return (
+                <ProofWalkthrough key={title} question={title} focus={focus}>
+                  {children}
+                </ProofWalkthrough>
+              );
+            if (props.className === "step-body")
+              return (
+                <>
+                  <div className="step-title">{title}</div>
+                  <div className="step-narrative">{children}</div>
+                </>
+              );
+            return props.className === "section-point" ? (
+              <div className="section-point">
+                <Icon name="bulb" size={19} />
+                <span>{children}</span>
+              </div>
+            ) : (
+              <div {...props}>{children}</div>
+            );
+          },
+          h2: renderHeading("h2"),
           h3: renderHeading("h3"),
           h4: renderHeading("h4"),
           h5: renderHeading("h5"),
           h6: renderHeading("h6"),
           a: ({ href, children }) => (
-            <a href={resolveNoteHref(href, lectureId, slug)}>{children}</a>
+            <a
+              href={resolveNoteHref(href, lectureId, slug)}
+              onClick={followReadingLink}
+            >
+              {children}
+            </a>
           ),
         }}
       >

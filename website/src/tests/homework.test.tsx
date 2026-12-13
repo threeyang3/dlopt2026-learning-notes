@@ -77,12 +77,16 @@ describe("作业例题", () => {
           expect(rendered, q.href).not.toContain("$$");
           if (text.includes("$"))
             expect(rendered, q.href).toContain('class="katex"');
+          const displays =
+            text.split("\n").filter((line) => line.trim() === "$$").length / 2;
           expect(
-            (rendered.match(/class="katex-display"/g) ?? []).length,
+            rendered.match(/class="katex-display"/g) ?? [],
             q.href,
-          ).toBe(
-            text.split("\n").filter((line) => line.trim() === "$$").length / 2,
-          );
+          ).toHaveLength(displays);
+          expect(
+            rendered.match(/class="note-equation"/g) ?? [],
+            q.href,
+          ).toHaveLength(displays);
         }
       }
     },

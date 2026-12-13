@@ -1,5 +1,7 @@
 import data from "./course.json";
 export const course = data;
+export const lectureTitle = (lecture: (typeof course)[number]) =>
+  lecture.title.replace(/^第\s*\d+\s*讲[：:]\s*/, "");
 export const labNames: Record<string, string> = {
   gd: "梯度下降",
   sgd: "随机梯度与 Adam",

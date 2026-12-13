@@ -341,4 +341,8 @@ test("窄屏导航包含全部实验与资料入口，选中后关闭并支持 E
   await page.keyboard.press("Escape");
   await expect(closedButton).toHaveAttribute("aria-expanded", "false");
   await expect(closedButton).toBeFocused();
+  await page.goto("./#lecture/5");
+  await closedButton.click();
+  await menu.getByRole("link", { name: "学习首页" }).click();
+  await expect(page).toHaveURL(/#home$/);
 });

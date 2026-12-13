@@ -3,21 +3,29 @@ import { course } from "./course";
 export const stages = [
   {
     title: "把训练写成数学问题",
+    subject: "数学基础与建模",
+    topics: "矩阵求导与概率统计",
     ids: [1, 2, 3, 4],
     outcome: "能用一个例子指出参数、损失、下降方向，以及抽样带来的波动。",
   },
   {
     title: "跟踪一次参数更新",
+    subject: "梯度下降与随机优化",
+    topics: "收敛性、动量法与 Adam",
     ids: [5, 6],
     outcome: "给定相同起点，能解释改变步长或批量为什么会改变训练轨迹。",
   },
   {
     title: "算出一个词如何读取上下文",
+    subject: "Transformer 与注意力机制",
+    topics: "词向量与 FlashAttention",
     ids: [7, 8],
     outcome: "能沿着一行注意力权重算出输出，并说明分块计算省下哪一项存储。",
   },
   {
     title: "给训练与推理算成本",
+    subject: "高效训练与推理",
+    topics: "分布式训练与量化",
     ids: [9, 10, 11, 12, 13, 14],
     outcome:
       "面对显存、通信或精度限制，能选出对应的方法，给出带单位的估算并说明代价。",
@@ -39,7 +47,7 @@ export const guides: Record<number, Guide> = {
     concept:
       "参数是模型可以调整的数，标签是样本给定的答案。损失用一个数表示预测偏离标签的程度。训练时固定样本，寻找使平均损失更小的参数。",
     reading: 1,
-    task: "在下方的小实验把预测从 0 调到 1，再调到 2。每次先猜损失会怎样变化，再看曲线上的点。",
+    task: "打开预测练习，把预测从 0 调到 1，再调到 2。每次先猜损失会怎样变化，再看曲线上的点。",
     check: "标签固定为 2。预测取 1 和 3 时，哪个损失更小？训练时可以改哪个量？",
     answer:
       "两者都与标签相差 1，按本例的半平方损失算都是 0.5。可调整的是参数 w；这个样本的标签始终是 2。",
@@ -179,6 +187,14 @@ export const guides: Record<number, Guide> = {
 
 export function nextLesson(done: number[]) {
   return course.find((lecture) => !done.includes(lecture.id));
+}
+export function resumeTarget(done: number[]) {
+  const next = nextLesson(done);
+  if (!next) return { href: "#review", text: "进入结课练习" };
+  return {
+    href: "#lecture/" + next.id,
+    text: done.length ? "继续第 " + next.id + " 讲" : "从第 1 讲开始",
+  };
 }
 export function practiceHref(id: number) {
   return id === 1 ? "#lecture/1/first-fit" : "#practice/" + id;

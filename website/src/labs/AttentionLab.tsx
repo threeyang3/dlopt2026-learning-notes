@@ -18,7 +18,7 @@ export function AttentionLab({ flash = false }: { flash?: boolean }) {
     [tokens, setTokens] = useState(4),
     [causal, setCausal] = useState(true),
     [block, setBlock] = useState(2),
-    [query, setQuery] = useState(0);
+    [query, setQuery] = useState(tokens - 1);
   const d = useMemo(
     () => createAttentionDemo(tokens, seed, causal, inputSeed),
     [seed, inputSeed, tokens, causal],
@@ -59,7 +59,9 @@ export function AttentionLab({ flash = false }: { flash?: boolean }) {
               onChange={(n) =>
                 change(() => {
                   setTokens(n);
-                  setQuery(0);
+                  setQuery(
+                    query === tokens - 1 ? n - 1 : Math.min(query, n - 1),
+                  );
                 })
               }
             />
@@ -108,7 +110,7 @@ export function AttentionLab({ flash = false }: { flash?: boolean }) {
             <h2>{flash ? "流式状态" : "计算阶段"}</h2>
             <p>
               {flash
-                ? `当前处理 keys [${current.start}, ${current.end})；query = ${row}`
+                ? `第 ${player.index + 1} / ${online.length} 块，读取 keys [${current.start}, ${current.end})，query = ${row}`
                 : [
                     "1. Token embedding",
                     "2. Q/K/V 线性投影",
@@ -118,7 +120,16 @@ export function AttentionLab({ flash = false }: { flash?: boolean }) {
                     "6. 双头拼接与输出投影",
                   ][player.index]}
             </p>
-            <Playback player={player} max={max} />
+            {flash && max === 0 ? (
+              <p className="notice">
+                当前行只有 {K.length} 个可用的键，一个块就能读完。
+                {K.length > 1
+                  ? "把块大小调小，观察怎样逐块合并。"
+                  : "把 query 调到末行，块大小设为 1，就能逐块观察。"}
+              </p>
+            ) : (
+              <Playback player={player} max={max} />
+            )}
             <p className="muted">
               权重与输入使用独立随机流；只改变 token
               数时，权重与已有输入前缀保持不变。因果模式下，追加未来 token
@@ -147,23 +158,30 @@ export function AttentionLab({ flash = false }: { flash?: boolean }) {
               <dd>{fmt(current.l)}</dd>
               <dt>未归一化输出 z</dt>
               <dd>{vector(current.z)}</dd>
-              <dt>当前块输出 z/ℓ</dt>
+              <dt>累计输出 z/ℓ</dt>
               <dd>{vector(current.output)}</dd>
               <dt>完整稠密输出</dt>
               <dd>{vector(d.heads[0].output[row])}</dd>
             </dl>
             <p>
-              完整分块计算与稠密结果的最大差值：
-              {fmt(
-                Math.max(
-                  ...online
-                    .at(-1)!
-                    .output.map((x, i) =>
-                      Math.abs(x - d.heads[0].output[row][i]),
+              {player.index === max ? (
+                <>
+                  已读完这一行。累计输出与完整稠密输出的最大绝对差为{" "}
+                  {fmt(
+                    Math.max(
+                      ...current.output.map((x, i) =>
+                        Math.abs(x - d.heads[0].output[row][i]),
+                      ),
                     ),
-                ),
+                  )}
+                  。
+                </>
+              ) : (
+                <>
+                  已读 {current.end} / {K.length}{" "}
+                  个键。此时只在已读部分归一化，读完最后一块再核对误差。
+                </>
               )}
-              。尚未遍历完整行时，当前输出只对已读的 keys 归一化。
             </p>
             <MathFormula
               tex={String.raw`m'=\max(m,\max S_j),\quad \ell'=e^{m-m'}\ell+\sum_i e^{S_{j,i}-m'}`}

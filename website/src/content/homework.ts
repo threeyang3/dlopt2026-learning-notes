@@ -8,6 +8,7 @@ function readingLink(line: string) {
   const [, task, lecture, anchor] = match;
   return {
     lecture: Number(lecture),
+    anchor,
     task,
     href: "#lecture/" + lecture + "/" + encodeURIComponent(anchor),
   };
