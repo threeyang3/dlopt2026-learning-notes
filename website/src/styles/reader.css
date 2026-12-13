@@ -33,7 +33,6 @@ html:has(.reader-page) {
 }
 .reader-bar {
   grid-area: bar;
-  z-index: 2;
   background: var(--surface);
   padding-block: 7px;
   margin-bottom: 32px;
