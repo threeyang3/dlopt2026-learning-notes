@@ -1,8 +1,22 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 test("窄屏长公式可从首项读到末项，短公式不增加焦点", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("./#lecture/2");
+  await checkWideMath(page);
+  await expect(
+    page.locator(".note-equation .katex-display:not([tabindex])").first(),
+  ).toBeVisible();
+});
+
+test("展开四层反传解答后，窄屏长公式可用键盘读到两端", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("./#homework/2/11");
+  await page.getByText("分步解答", { exact: true }).click();
+  await checkWideMath(page);
+});
+
+async function checkWideMath(page: Page) {
   const wide = page.getByRole("region", { name: "可横向滚动的公式" }).first();
   await expect(wide).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -25,10 +39,7 @@ test("窄屏长公式可从首项读到末项，短公式不增加焦点", async
         el.getBoundingClientRect().left - 1,
     ),
   ).toBe(true);
-  await expect(
-    page.locator(".note-equation .katex-display:not([tabindex])").first(),
-  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
-});
+}

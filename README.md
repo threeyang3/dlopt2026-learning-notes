@@ -3,7 +3,7 @@
 [![Verify course notes](https://github.com/threeyang3/dlopt2026-learning-notes/actions/workflows/verify.yml/badge.svg)](https://github.com/threeyang3/dlopt2026-learning-notes/actions/workflows/verify.yml)
 [![Deploy learning lab to Pages](https://github.com/threeyang3/dlopt2026-learning-notes/actions/workflows/pages.yml/badge.svg)](https://github.com/threeyang3/dlopt2026-learning-notes/actions/workflows/pages.yml)
 
-本目录整理自 [PKU DLOpt 2026 课程主页](https://kunyuan827.github.io/dlopt2026/) 当前 `Materials` 区域。网站共有 14 讲、35 个唯一 PDF，合计 1,179 页。资料来自 DLOpt 2024、DLOpt 2025、DLOpt 2026 以及 LLM 2025 的配套内容，已按本课程当前的 Lecture 归属重新组织。
+本目录整理自 [PKU DLOpt 2026 课程主页](https://kunyuan827.github.io/dlopt2026/) 当前 `Materials` 区域。原课程共有 14 讲、35 份不同的 PDF，合计 1,179 页。另收录 56 页的语言模型补充课件和配套笔记。资料来自 DLOpt 2024、DLOpt 2025、DLOpt 2026 以及 LLM 2025 的配套内容，已按本课程当前的 Lecture 归属重新组织。
 
 本仓库持续开展体系化审校，重点检查数学条件、公式维度、数值格式、课程归属、Obsidian/GitHub 渲染和关键公式的数值回归。修订明细见 [审校修订记录](REVISION_NOTES.md)。
 
@@ -21,9 +21,9 @@ npm ci
 npm run dev
 ```
 
-**在线站点：** [DLOpt 2026 动态学习实验室](http://threeyang.top/dlopt2026-learning-notes/)。首次 GitHub Pages 部署已于 2026-10-26 成功，见[部署记录](https://github.com/threeyang3/dlopt2026-learning-notes/actions/runs/40367261435)。现在 `.github/workflows/pages.yml` 会在 `main` 有新提交时运行完整校验并自动发布；Pull Request 由 `website.yml` 验证，但不会提前发布。构建、测试、来源边界与发布方式见 [网站 README](website/README.md)，交付与验收边界见 [交付报告](website/DELIVERY.md)。`website/src/` 是应用源码，`website/e2e/` 是浏览器测试；依赖与构建产物不进入 notes 目录。
+**在线站点：** [DLOpt 2026 动态学习实验室](https://threeyang.top/dlopt2026-learning-notes/)。首次 GitHub Pages 部署已于 2026-10-26 成功，见[部署记录](https://github.com/threeyang3/dlopt2026-learning-notes/actions/runs/40367261435)。现在 `.github/workflows/pages.yml` 会在 `main` 有新提交时运行完整校验并自动发布；Pull Request 由 `website.yml` 验证，但不会提前发布。构建、测试、来源边界与发布方式见 [网站 README](website/README.md)，交付与验收边界见 [交付报告](website/DELIVERY.md)。`website/src/` 是应用源码，`website/e2e/` 是浏览器测试；依赖与构建产物不进入 notes 目录。
 
-**公开范围提醒：** 本仓库是 Public，已跟踪的 35 份课程 PDF 也可以直接从 GitHub 下载。网站资源白名单只控制网站构建产物，不会让公开仓库中的文件变为私有。请确认课程材料的公开分发权限；如不允许公开，应先调整仓库/资料的存放方式。
+**公开范围提醒：** 本仓库是 Public，已跟踪的 36 份 PDF（含补充课件） 也可以直接从 GitHub 下载。网站资源白名单只控制网站构建产物，不会让公开仓库中的文件变为私有。请确认课程材料的公开分发权限；如不允许公开，应先调整仓库/资料的存放方式。
 
 ## 目录
 
@@ -36,7 +36,7 @@ dlopt2026_learning_pack/
 ├── RENDER_AUDIT.md              # 按讲次的阅读器与导航验收
 ├── course_page.html             # 课程主页快照
 ├── source_manifest.tsv          # 原链接、原文件名、角色与规范文件名
-├── checksums.sha256             # 35 份 PDF 的 SHA-256 校验和
+├── checksums.sha256             # 36 份 PDF 的 SHA-256 校验和
 ├── download_materials.sh        # 可重复运行的下载脚本
 ├── resource_inventory.md        # 每个 PDF 的内容与页数索引
 ├── .github/workflows/           # GitHub Actions 工作流
@@ -119,7 +119,7 @@ dlopt2026_learning_pack/
 
 - 网站中注释掉的历史内容不属于当前 `Materials`，本次未混入当前讲次。
 - 同一 Lecture 4 的两个条目指向同一份概率讲义，因此只保存一份。
-- 所有 35 个文件均已通过 PDF 文件类型与页数检查。内容索引见 [资源清单](resource_inventory.md)。
+- 原课程的 35 个文件均已通过 PDF 文件类型与页数检查。内容索引见 [资源清单](resource_inventory.md)。
 - 笔记中的推导用于串连讲义，符号可能与不同年份原稿略有差异；引用具体结论时以对应 PDF 和笔记顶部的配套文件为准。
 - 下载脚本会在获取后检查 PDF 文件类型，并用 `checksums.sha256` 验证内容没有变化。
 - 在仓库根目录运行 `python3 tools/check_notes.py` 可检查双链、相对链接、公式定界符、课程标签和资料清单。

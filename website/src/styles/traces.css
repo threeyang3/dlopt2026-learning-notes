@@ -1,0 +1,384 @@
+/* Each computation stays adjacent to its general formula. */
+.trace-setup,
+.trace-previous,
+.trace-recall,
+.trace-result {
+  --trace-rule: color-mix(in srgb, var(--teal) 18%, transparent);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+.trace-setup {
+  padding: 10px 0;
+  margin: 8px 0 12px;
+  border-block: 1px solid var(--line);
+}
+.trace-given,
+.trace-options,
+.trace-toggle {
+  display: flex;
+  align-items: center;
+}
+.trace-given {
+  gap: 8px 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.trace-given > span {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.trace-given b,
+.trace-previous b {
+  font-weight: 630;
+  margin-right: 6px;
+  color: var(--teal);
+  white-space: nowrap;
+}
+.trace-toggle {
+  gap: 5px;
+  padding: 6px 9px;
+  color: var(--teal);
+  background: var(--hint-bg);
+  font-size: 13px;
+  white-space: nowrap;
+  border-color: transparent;
+  margin-left: auto;
+}
+.trace-toggle[aria-pressed="true"] {
+  border-color: var(--trace-rule);
+  background: var(--surface);
+}
+.trace-options {
+  gap: 6px;
+  margin-top: 7px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.trace-choices {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trace-recall {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.trace-recall button {
+  color: var(--teal);
+  padding: 4px 7px;
+  border-color: var(--trace-rule);
+  margin-right: 6px;
+}
+.trace-options button {
+  font-size: 14px;
+  min-width: 43px;
+  padding: 4px 7px;
+  line-height: 1.45;
+}
+.trace-options .trace-restore {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px;
+  min-width: 30px;
+  border-color: transparent;
+  color: var(--teal);
+}
+.trace-options button[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--surface);
+}
+.trace-previous {
+  margin: 0 4px;
+  color: var(--muted);
+}
+.trace-result {
+  --violet: color-mix(in srgb, #9965e5 80%, var(--ink));
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--hint-bg) 72%, var(--surface)),
+    var(--plot) 84%
+  );
+  margin: 14px 0 5px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: 20px;
+}
+.trace-result figcaption {
+  text-align: left;
+  min-width: 0;
+}
+.trace-calc {
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: 570;
+  line-height: 1.85;
+}
+.trace-calc .katex {
+  font-size: 1.13em;
+}
+.trace-why {
+  margin-top: 5px;
+  line-height: 1.75;
+  color: var(--ink-detail);
+}
+:is(
+    .trace-setup,
+    .trace-previous,
+    .trace-recall,
+    .trace-result,
+    .hw-spot,
+    .hw-step-links
+  )
+  .inline-formula {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  font-weight: normal;
+}
+:is(
+    .trace-setup,
+    .trace-previous,
+    .trace-recall,
+    .trace-result,
+    .hw-spot,
+    .hw-step-links
+  )
+  .inline-formula
+  > .katex {
+  padding: 2px 2px 2px 0;
+  display: block;
+  width: max-content;
+}
+.trace-plot {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-detail);
+  width: min(100%, 345px);
+  margin: auto;
+  text-wrap: wrap;
+}
+.trace-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 14.5px;
+  fill: currentColor;
+  overflow: visible;
+}
+.trace-plot b,
+.trace-plot strong {
+  font-weight: 600;
+}
+.trace-bars {
+  display: grid;
+  grid-template-columns: auto minmax(27%, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+}
+.trace-bars strong {
+  text-align: right;
+}
+.trace-track {
+  position: relative;
+  height: 10px;
+  background: color-mix(in srgb, var(--contour) 21%, transparent);
+  border-radius: 3px;
+}
+.trace-track i,
+.trace-track b {
+  position: absolute;
+  height: 100%;
+  border-radius: 3px;
+}
+.trace-track b {
+  top: -3px;
+  height: calc(100% + 6px);
+  border-left: 1px solid var(--muted);
+}
+.trace-strip {
+  display: flex;
+  width: 100%;
+  height: 18px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 5px 0 10px;
+}
+.trace-keys {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+}
+.trace-keys i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+.trace-grid-outer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trace-grid {
+  display: grid;
+  position: relative;
+  text-align: center;
+  gap: 3px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-inline: 1.5px solid var(--muted);
+  background:
+    linear-gradient(var(--muted), var(--muted)) top left,
+    linear-gradient(var(--muted), var(--muted)) top right,
+    linear-gradient(var(--muted), var(--muted)) bottom left,
+    linear-gradient(var(--muted), var(--muted)) bottom right;
+  background-size: 6px 1.5px;
+  background-repeat: no-repeat;
+}
+.trace-grid > * {
+  min-width: 31px;
+  padding: 3px 6px;
+  background: color-mix(in srgb, var(--contour) 18%, transparent);
+  border-radius: 4px;
+  text-wrap: nowrap;
+}
+.trace-grid b {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.trace-grid .visually-hidden {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.trace-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding-block: 30px 8px;
+}
+.trace-flow b {
+  text-align: center;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.trace-flow b:last-child {
+  background: color-mix(in srgb, var(--teal) 12%, transparent);
+  color: var(--teal);
+}
+.trace-arrow {
+  position: relative;
+  flex: 1;
+  min-width: 15px;
+  color: var(--muted);
+}
+.trace-arrow span {
+  position: absolute;
+  bottom: calc(50% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.trace-arrow svg {
+  height: 12px;
+}
+.trace-arrow::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.trace-vectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.trace-vectors .trace-keys {
+  display: grid;
+  justify-content: start;
+}
+.trace-vectors b {
+  display: inline-block;
+}
+.proof-walkthrough[data-variant] .step-substitution,
+.proof-walkthrough[data-diagrams] :is(.step-narrative, .proof-figure) {
+  display: none;
+}
+.proof-walkthrough[data-diagrams] .trace-result {
+  margin-top: 9px;
+}
+.chapter-notes .proof-walkthrough + .worked-example {
+  margin: -12px 0 28px;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+}
+@container (max-width:605px) {
+  .trace-result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 15px;
+  }
+  .trace-result figcaption {
+    border-top: 1px solid var(--trace-rule);
+    padding-top: 10px;
+  }
+  .trace-plot {
+    width: min(96%, 340px);
+  }
+}
+@container (max-width:395px) {
+  .trace-given {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .trace-given > span {
+    flex-basis: 100%;
+  }
+  .trace-toggle {
+    margin-left: 0;
+  }
+  .trace-plot {
+    width: 100%;
+  }
+  .trace-result {
+    padding: 13px;
+  }
+  .trace-grid > * {
+    padding-inline: 4px;
+  }
+  .trace-calc {
+    font-size: 14px;
+  }
+  .trace-flow b {
+    padding: 5px 4px;
+  }
+}

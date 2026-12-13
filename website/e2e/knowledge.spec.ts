@@ -75,3 +75,20 @@ test("分布式同质无噪声预设消除目标差异，而非仅共享最优�
     await page.getByTestId("worker-0").getAttribute("data-gradient"),
   ).not.toBe(await page.getByTestId("worker-1").getAttribute("data-gradient"));
 });
+
+test("第 8 讲先读两块，读完整行后才对照最终误差", async ({ page }) => {
+  await page.goto("./#practice/8");
+  const row = page.getByRole("slider", { name: "观察 query 行（从 0 起）" });
+  await expect(row).toHaveValue("3");
+  const main = page.locator("main");
+  await expect(main).toContainText("第 1 / 2 块");
+  await expect(main).not.toContainText("最大绝对差为");
+  await page.getByRole("button", { name: "前进一步" }).click();
+  await expect(main).toContainText("第 2 / 2 块");
+  await expect(main).toContainText("累计输出与完整稠密输出的最大绝对差为");
+  await page.getByRole("slider", { name: "K/V 块大小" }).fill("1");
+  await expect(main).toContainText("第 1 / 4 块");
+  await row.fill("0");
+  await expect(main).toContainText("一个块就能读完");
+  await expect(page.getByRole("button", { name: "前进一步" })).toHaveCount(0);
+});

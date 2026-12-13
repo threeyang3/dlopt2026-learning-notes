@@ -1,5 +1,30 @@
 import { test, expect } from "@playwright/test";
 
+test("按题号定位，查看关键步骤并跨讲回到习题", async ({ page }) => {
+  await page.goto("./#lecture/3");
+  await page.getByRole("button", { name: "作业重点", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: /作业重点/ });
+  await expect(dialog.getByRole("link")).toHaveCount(9);
+  await dialog.getByRole("link", { name: /HW3 第 6 题/ }).click();
+  const panel = page.getByRole("complementary", {
+    name: "作业重点 · HW3 第 6 题",
+  });
+  await expect(panel).toBeInViewport();
+  await panel.getByRole("link", { name: "看第 3 步" }).click();
+  const step = page
+    .locator(".proof-line")
+    .filter({ hasText: "两根柱子的差从 36 降到 0" });
+  await expect(step).toBeInViewport();
+  await step.getByRole("link", { name: "HW3 第 6 题" }).click();
+  await panel.getByRole("link", { name: /同题 · 第 5 讲/ }).click();
+  await expect(page).toHaveURL(/#lecture\/5\/hw3-6$/);
+  await expect(panel).toBeInViewport();
+  await panel.getByRole("link", { name: "查看习题" }).click();
+  await page.getByRole("button", { name: /返回第 5 讲作业重点/ }).click();
+  await expect(panel).toBeInViewport();
+  await expect(panel).toContainText("用系数和定倍数");
+});
+
 test("从解答查讲义后，返回到原来的知识点链接", async ({ page }) => {
   await page.goto("./#homework/1/6");
   await page.getByText("分步解答", { exact: true }).click();
@@ -41,7 +66,7 @@ test("从菜单打开习题并按原题号进入讲义", async ({ page, isMobile
   await expect(directory.locator("article > ol > li")).toHaveCount(30);
   await expect(directory.locator('a:not([href^="#lecture/"])')).toHaveCount(0);
   const steps = directory.getByRole("list", { name: "HW3 第 6 题先读小节" });
-  await expect(steps.getByRole("link")).toHaveCount(3);
+  await expect(steps.getByRole("link")).toHaveCount(4);
   const equality = steps.getByRole("link").first();
   await expect(equality).toHaveText(/用平方长度判断欧氏内积何时取等/);
   await equality.click();
@@ -159,6 +184,12 @@ test("先读目录返回后继续下一小节", async ({ page }) => {
   await page.getByRole("button", { name: /返回先读目录/ }).click();
   await expect(first).toBeFocused();
   await steps.getByRole("link").nth(1).click();
+  await expect(
+    page.getByRole("heading", { name: "在加权内积中判断取等", exact: true }),
+  ).toBeInViewport();
+  await expect(page.locator("#hw3-6")).toBeInViewport();
+  await page.getByRole("button", { name: /返回先读目录/ }).click();
+  await steps.getByRole("link").nth(2).click();
   await expect(
     page.getByRole("heading", {
       name: "把加权内积写成欧氏内积",

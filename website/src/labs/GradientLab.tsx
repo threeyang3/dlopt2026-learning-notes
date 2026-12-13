@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  trajectory,
+  gradientComparison,
   trajectoryStatus,
   comparisonLimit,
   gradient,
@@ -37,19 +37,13 @@ export function GradientLab({ preview = false }: { preview?: boolean }) {
     () => ({ mu: 1, L: condition, angle: (angle * Math.PI) / 180, optimum }),
     [condition, angle, optimum],
   );
-  const series = useMemo(
-    () =>
-      (compare
-        ? (["GD", "Heavy-ball", "Nesterov"] as Algorithm[])
-        : [algorithm]
-      ).map((name) => ({
-        name,
-        ...trajectory(q, start, name, rate, beta),
-      })),
+  const { gd, series, descentAt } = useMemo(
+    () => gradientComparison(q, start, rate, beta, algorithm, compare),
     [q, start, rate, beta, algorithm, compare],
   );
   const max = comparisonLimit(series),
     player = usePlayback(max),
+    proof = descentAt(player.index),
     current = series.find((s) => s.name === algorithm) ?? series[0],
     stateIndex = Math.min(player.index, current.states.length - 1),
     s = current.states[stateIndex],
@@ -63,11 +57,13 @@ export function GradientLab({ preview = false }: { preview?: boolean }) {
   }
   return (
     <>
-      <div className="lab-intro">
-        <p>Lecture 05 · 确定性优化</p>
-        {preview ? <h2>梯度下降轨迹预览</h2> : <h1>梯度下降实验室</h1>}
-        <p>通过动态实验、公式推导和交互式比较理解深度学习最优化。</p>
-      </div>
+      {!preview && (
+        <div className="lab-intro">
+          <p>Lecture 05 · 确定性优化</p>
+          <h1>梯度下降实验室</h1>
+          <p>固定起点，逐步调大学习率，观察三种算法的轨迹何时开始振荡。</p>
+        </div>
+      )}
       <div className="experiment">
         <div className="visual-panel">
           <div className="section-heading">
@@ -389,31 +385,30 @@ export function GradientLab({ preview = false }: { preview?: boolean }) {
           <Derivation steps={gdDerivation} />
           <section className="numeric-proof">
             <h2>把下降界代入真实数字</h2>
-            <p>
-              以当前 GD 状态为 x，计算下一步，即使正在观察其他算法也独立核验
-              GD。
-            </p>
-            {(() => {
-              const gdRun = series.find((run) => run.name === "GD"),
-                gd =
-                  gdRun?.states[
-                    Math.min(player.index, gdRun.states.length - 1)
-                  ] ?? s,
-                gg = gradient(q, gd.x),
-                next = value(q, [
-                  gd.x[0] - rate * gg[0],
-                  gd.x[1] - rate * gg[1],
-                ]),
-                bound =
-                  gd.value - (rate - (q.L * rate ** 2) / 2) * gd.norm ** 2;
-              return (
+            {proof ? (
+              <>
                 <p>
-                  f(x − γ∇f(x)) = {fmt(next)} ≤ 二次上界 {fmt(bound)}；差值{" "}
-                  {fmt(bound - next)}。简化的 γ/2 界当前
-                  {rate <= 1 / q.L ? "适用" : "不适用：γ > 1/L"}。
+                  {algorithm !== "GD" && "用相同初值和学习率单独核验 GD。"}
+                  {proof.k !== player.index && "已达迭代预算，回看最后一步。"}
+                  GD 从第 {proof.k} 步的 x = {vector(proof.from.x)} 更新到第{" "}
+                  {proof.k + 1} 步的 {vector(proof.to.x)}。
                 </p>
-              );
-            })()}
+                <p>
+                  f(x − γ∇f(x)) = {fmt(proof.to.value)}，二次上界为{" "}
+                  {fmt(proof.bound)}，上界减去实际值为{" "}
+                  {fmt(proof.bound - proof.to.value)}。
+                  {proof.bound < proof.to.value &&
+                    "两者非常接近时，浮点舍入可能使差值略小于零。"}
+                  简化的 γ/2 界
+                  {rate <= 1 / q.L ? "适用" : "因 γ > 1/L 而不适用"}。
+                </p>
+              </>
+            ) : (
+              <p>
+                GD 触发{trajectoryStatus(gd, gd.termination.iteration)}
+                ，停止核验下一步。
+              </p>
+            )}
           </section>
           <Quiz questions={gdQuestions} />
         </>

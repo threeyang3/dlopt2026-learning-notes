@@ -1,0 +1,721 @@
+html:has(.reader-page) {
+  scroll-behavior: auto;
+}
+/* The chapter rail changes its contents while reading. Anchor browser
+   scroll adjustments to the article, never to a moving navigation link. */
+.reader-bar,
+.chapter-toc {
+  overflow-anchor: none;
+}
+.reader-page {
+  --teal: #08766d;
+  --idea-bg: #f1f5ff;
+  --ink-detail: #323f5a;
+  --hint-bg: #ecf8f5;
+  --warning: #9b4a0c;
+  --warning-bg: #fff6e9;
+  background: var(--surface);
+}
+[data-theme="dark"] .reader-page {
+  --teal: #57d7c5;
+  --idea-bg: #202e4d;
+  --ink-detail: #d4deef;
+  --hint-bg: #183537;
+  --warning: #ffbb82;
+  --warning-bg: #362b26;
+}
+.chapter-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-areas: "bar bar" "body toc";
+  align-items: start;
+  column-gap: clamp(48px, 5vw, 78px);
+}
+.reader-bar {
+  grid-area: bar;
+  z-index: 2;
+  background: var(--surface);
+  padding-block: 7px;
+  margin-bottom: 32px;
+  gap: 14px;
+}
+.reader-path {
+  text-decoration: none;
+}
+.reader-divider {
+  color: var(--muted);
+}
+.reading-progress {
+  pointer-events: none;
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+}
+.reader-bar .recap-open,
+.reader-bar .directory-trigger {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px;
+  gap: 0;
+  border: none;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.reader-bar :is(.directory-trigger, .recap-open) svg {
+  margin-right: 7px;
+}
+.reader-bar button:hover {
+  background: var(--idea-bg);
+}
+.chapter-toc {
+  grid-area: toc;
+  position: sticky;
+  top: 88px;
+  padding: 2px 0 10px;
+  height: calc(100dvh - 118px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.chapter-toc h2 {
+  font-size: 15px;
+  margin: 4px 0 14px 18px;
+}
+.chapter-toc a {
+  display: flex;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 8px 10px 8px 17px;
+  border-left: 2px solid var(--line);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.chapter-toc a span {
+  font-size: 12px;
+  margin-right: 10px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+.chapter-toc a:focus-visible {
+  outline-offset: -2px;
+}
+.chapter-toc a:hover,
+.chapter-toc .toc-parent {
+  color: var(--accent);
+}
+.chapter-toc .toc-sub {
+  padding: 6px 6px 6px 40px;
+  font-size: 13px;
+}
+.chapter-toc .toc-detail {
+  padding-left: 54px;
+  font-size: 12px;
+}
+.chapter-toc a[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--idea-bg), transparent);
+}
+.chapter-body {
+  grid-area: body;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chapter-body > h1 {
+  font-size: clamp(31px, 2.8vw, 40px);
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+  margin: 0 0 24px;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.lecture-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(258px, 38%);
+  align-items: center;
+  gap: 26px;
+  padding: 22px 28px;
+  background: linear-gradient(
+    110deg,
+    var(--idea-bg),
+    color-mix(in srgb, var(--idea-bg) 54%, var(--surface))
+  );
+  border-radius: 16px;
+}
+.lesson-idea h2 {
+  font-size: clamp(19px, 1.6vw, 23px);
+  letter-spacing: -0.025em;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.lesson-idea p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-detail);
+  margin: 0 0 18px;
+}
+.lesson-idea a,
+.guide-actions a,
+.reading-return a,
+.supplement-intro a {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 550;
+}
+.lesson-idea a {
+  max-width: 100%;
+  word-break: keep-all;
+  text-wrap: balance;
+  padding: 9px 14px;
+  line-height: 1.55;
+  border-radius: 9px;
+  background: var(--action);
+  color: white;
+}
+.lesson-idea a:hover {
+  background: #2444c3;
+}
+.lesson-idea svg,
+.guide-actions svg {
+  flex: none;
+}
+.lesson-example {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+}
+.lesson-example > svg {
+  width: 100%;
+  max-width: 285px;
+  display: block;
+  margin: 8px auto 3px;
+  overflow: visible;
+}
+.lesson-example > div {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 3px;
+}
+.lesson-example button {
+  color: var(--muted);
+  font-weight: 500;
+  border: 0;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+.lesson-example button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 600;
+}
+.lesson-example figcaption {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-detail);
+  font-variant-numeric: tabular-nums;
+}
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin: 18px 0 28px;
+}
+.guide-actions a {
+  color: var(--muted);
+}
+.guide-actions svg {
+  color: var(--accent);
+}
+.guide-actions a:hover {
+  color: var(--accent);
+}
+.guide-actions .prior {
+  display: block;
+  margin: 0 0 0 auto;
+  position: relative;
+}
+.prior summary {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--muted);
+}
+.prior[open] {
+  width: 100%;
+  margin-left: 0;
+}
+.prior a {
+  margin: 5px 15px 0 0;
+  color: var(--accent);
+  display: inline-block;
+}
+.chapter-notes {
+  color: var(--ink-detail);
+}
+.chapter-notes :is(h2, h3, h4, h5, h6, strong) {
+  color: var(--ink);
+}
+.chapter-notes section {
+  margin-top: 46px;
+}
+.chapter-notes h2 {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.45;
+  margin: 0 0 16px;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.chapter-notes .lesson-part {
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+.chapter-notes .objectives {
+  margin: 16px 0 0;
+}
+.chapter-notes .objectives h2 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.chapter-notes .objectives :is(p, li) {
+  font-size: 15px;
+  margin-top: 0;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.chapter-notes .objectives + .lesson-part {
+  margin-top: 24px;
+  padding-top: 26px;
+}
+.chapter-notes h3 {
+  font-size: 20px;
+  margin: 36px 0 14px;
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.55;
+  font-weight: 630;
+}
+.chapter-notes h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.28em;
+  height: 1em;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.chapter-notes h4 {
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 28px 0 10px;
+  color: var(--teal);
+}
+.chapter-notes :is(h5, h6) {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 22px 0 8px;
+}
+.chapter-notes p,
+.chapter-notes li {
+  font-size: 16px;
+  line-height: 1.95;
+  max-width: none;
+  text-wrap: pretty;
+}
+.chapter-notes p {
+  margin: 14px 0;
+}
+.chapter-notes li + li {
+  margin-top: 6px;
+}
+.chapter-notes :is(ol, ul) {
+  padding-left: 1.55em;
+}
+.chapter-notes li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.chapter-notes a {
+  font-weight: 500;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.chapter-notes .section-point {
+  display: flex;
+  gap: 11px;
+  align-items: baseline;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--idea-bg);
+  padding: 14px 18px;
+  margin: 16px 0 21px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.section-point svg {
+  flex: none;
+  color: var(--accent);
+  align-self: flex-start;
+  margin-top: 5px;
+}
+.chapter-notes .study-level {
+  font-weight: 600;
+  font-size: 0.93em;
+  color: var(--teal);
+}
+.chapter-notes :is(.reading-caution, .pitfalls) {
+  border-left: 3px solid var(--trace);
+  background: var(--warning-bg);
+  padding: 14px 20px;
+  border-radius: 0 10px 10px 0;
+}
+.chapter-notes .reading-caution strong,
+.chapter-notes .pitfalls h2 {
+  color: var(--warning);
+}
+.chapter-notes :is(.optional, .references) :is(li, p) {
+  color: var(--muted);
+  font-size: 15px;
+}
+.chapter-notes :is(.optional, .references, .pitfalls, .self-test) h2 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+.chapter-notes .focus-formula {
+  margin: 20px 0;
+  background: var(--hint-bg);
+  border-radius: 10px;
+  padding: 14px 20px 18px;
+}
+.formula-label {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+.focus-formula .note-equation {
+  margin: 4px 0 0;
+}
+.chapter-notes .worked-example {
+  margin: 6px 0 -7px;
+  border-top: 1px solid color-mix(in srgb, var(--teal) 20%, transparent);
+  padding-top: 6px;
+}
+.example-prompt {
+  color: var(--ink-detail);
+  font-size: 15px;
+  font-weight: 500;
+  padding-block: 6px;
+  line-height: 1.75;
+}
+.example-prompt::marker,
+.chapter-notes .example-step::marker {
+  color: var(--teal);
+}
+.example-prompt:hover {
+  color: var(--teal);
+}
+.chapter-notes .example-steps {
+  margin: 4px 0 8px;
+}
+.chapter-notes .example-step {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.chapter-notes .katex-display {
+  color: var(--ink);
+  padding-block: 8px;
+}
+.chapter-notes table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px 0 24px;
+}
+.chapter-notes :is(td, th) {
+  font-size: 14px;
+  padding: 12px 16px;
+  min-width: 7em;
+}
+.chapter-notes th {
+  background: var(--idea-bg);
+  color: var(--ink);
+}
+.chapter-notes tr:nth-child(even) td {
+  background: var(--plot);
+}
+.chapter-notes tr:last-child td {
+  border-bottom: 0;
+}
+.chapter-notes .note-metadata {
+  margin-top: 30px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.note-metadata p {
+  font-size: 14px;
+}
+.chapter-body .reading-return {
+  margin-top: 26px;
+  padding: 18px 22px;
+  background: var(--plot);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.reading-return p {
+  font-size: 15px;
+  margin: 6px 0;
+}
+.chapter-body .first-fit {
+  margin: 38px auto;
+}
+.chapter-body .checkpoint {
+  margin-top: 40px;
+}
+.chapter-body .checkpoint h2 {
+  font-size: 21px;
+}
+.chapter-body .checkpoint summary {
+  color: var(--accent);
+  font-size: 15px;
+}
+.chapter-body .checkpoint button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.chapter-body .study-links a {
+  font-size: 14px;
+}
+html:has(.recap[open]) {
+  overflow: hidden;
+}
+.recap {
+  padding: 0;
+  width: min(670px, 100% - 24px);
+  max-width: none;
+  max-height: 84dvh;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px #0c1e4033;
+}
+.recap::backdrop {
+  background: rgb(9 30 54 / 43%);
+}
+.recap-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.recap-top h2 {
+  margin: 0;
+}
+.recap-top button {
+  border: none;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+.recap ol {
+  padding: 6px 14px;
+  margin: 0;
+  list-style: none;
+}
+.recap li + li {
+  border-top: 1px solid var(--line);
+}
+.recap a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  text-decoration: none;
+  align-items: center;
+  line-height: 1.7;
+  font-size: 15px;
+  padding: 13px 10px;
+  scroll-margin-top: 70px;
+}
+.recap a:hover {
+  background: var(--plot);
+}
+.recap a span {
+  text-wrap: pretty;
+  grid-column: 1;
+  color: var(--ink-detail);
+  font-size: 14px;
+}
+.recap a svg {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+@media (max-width: 1120px) {
+  .chapter-layout {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    column-gap: 36px;
+  }
+  .lecture-guide {
+    padding: 20px;
+    gap: 20px;
+  }
+}
+@media (max-width: 995px) {
+  .reader-page main {
+    max-width: 810px;
+  }
+  .chapter-toc {
+    display: none;
+  }
+  .chapter-layout {
+    display: block;
+  }
+}
+@media (max-width: 735px) {
+  .reader-bar {
+    margin-bottom: 22px;
+    gap: 7px;
+  }
+
+  .chapter-body > h1 {
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+  .lecture-guide {
+    grid-template-columns: minmax(0, 1fr) 43%;
+    padding: 18px;
+    gap: 15px;
+  }
+  .lesson-idea p {
+    font-size: 14px;
+  }
+  .lesson-idea a {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .chapter-notes h2 {
+    font-size: 22px;
+  }
+  .chapter-notes .lesson-part {
+    padding-top: 26px;
+    margin-top: 32px;
+  }
+  .chapter-notes h3 {
+    font-size: 19px;
+    margin-top: 28px;
+  }
+  .chapter-notes .section-point {
+    font-size: 15px;
+    gap: 9px;
+    padding: 12px 14px;
+  }
+  .chapter-notes .focus-formula {
+    padding-inline: 14px;
+  }
+  .guide-actions {
+    gap: 12px 16px;
+  }
+}
+@media (max-width: 610px) {
+  .lecture-guide {
+    display: block;
+  }
+  .lesson-example {
+    margin-top: 20px;
+  }
+  .lesson-example > svg {
+    max-width: 260px;
+  }
+  .lesson-idea h2 {
+    font-size: 18px;
+  }
+  .lesson-idea p {
+    margin-bottom: 12px;
+  }
+  .guide-actions {
+    margin: 12px 0 22px;
+    gap: 8px 18px;
+  }
+  .guide-actions a,
+  .prior summary {
+    min-height: 36px;
+  }
+  .prior summary {
+    line-height: 36px;
+  }
+  .guide-actions .action-detail {
+    display: none;
+  }
+  .guide-actions a,
+  .prior summary {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .guide-actions .prior {
+    margin-left: 0;
+  }
+  .reader-bar .recap-open {
+    padding-inline: 4px;
+  }
+  .reader-path .long-path,
+  .reader-bar .long-action {
+    display: none;
+  }
+  .reader-bar .directory-trigger {
+    font-size: 0;
+    padding: 8px;
+  }
+  .reader-bar .directory-trigger svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 0;
+  }
+  .reader-bar .recap-open svg {
+    margin-right: 3px;
+  }
+  .recap ol {
+    padding-inline: 7px;
+  }
+  .recap-top {
+    padding-inline: 16px;
+  }
+  .chapter-notes :is(.optional, .references, .pitfalls, .self-test) h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 390px) {
+  .chapter-body > h1 {
+    font-size: 25px;
+  }
+  .reader-path {
+    font-size: 12px;
+  }
+  .reader-bar .reader-location {
+    font-size: 12px;
+  }
+  .guide-actions {
+    gap: 6px 14px;
+  }
+  .lecture-guide {
+    padding: 16px;
+  }
+}

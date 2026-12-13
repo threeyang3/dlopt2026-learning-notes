@@ -148,6 +148,36 @@ export function trajectoryStatus(run: Trajectory, iteration: number) {
 export function comparisonLimit(runs: Trajectory[]) {
   return Math.max(0, ...runs.map((run) => run.termination.iteration));
 }
+export function gradientComparison(
+  q: Quadratic,
+  start: Vec,
+  rate: number,
+  beta: number,
+  algorithm: Algorithm,
+  compare: boolean,
+) {
+  // The descent bound always uses GD, even when only a momentum run is visible.
+  const gd = { name: "GD" as const, ...trajectory(q, start, "GD", rate, 0) };
+  const visible: Algorithm[] = compare
+    ? ["GD", "Heavy-ball", "Nesterov"]
+    : [algorithm];
+  const series = visible.map((name) =>
+    name === "GD" ? gd : { name, ...trajectory(q, start, name, rate, beta) },
+  );
+  function descentAt(index: number) {
+    const k =
+      gd.termination.reason === "iteration_limit" &&
+      index === gd.termination.iteration
+        ? index - 1
+        : index;
+    const from = gd.states[k],
+      to = gd.states[k + 1];
+    if (!from || !to) return null;
+    const bound = from.value - (rate - (q.L * rate ** 2) / 2) * from.norm ** 2;
+    return { k, from, to, bound };
+  }
+  return { gd, series, descentAt };
+}
 export function seeded(seed: number) {
   let a = seed >>> 0;
   return () => {

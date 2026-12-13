@@ -93,11 +93,13 @@ export function ReviewQueue() {
     (q) => marks[q.href] === "independent",
   ).length;
   return (
-    <section className="hw-review" aria-label="我的复习清单">
-      <h2>我的复习清单</h2>
-      <p>
-        待复习 {pending.length} 题 · 能独立解出 {mastered} 题
-      </p>
+    <section className="hw-review review-queue" aria-label="我的复习清单">
+      <div className="section-heading">
+        <h2>我的复习清单</h2>
+        <span>
+          待复习 {pending.length} 题 · 能独立解出 {mastered} 题
+        </span>
+      </div>
       {pending.length ? (
         <ul>
           {pending.map((q) => (

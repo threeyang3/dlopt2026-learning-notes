@@ -5,8 +5,12 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { exercises, workbooks, type Exercise } from "../content/homework";
 import { mathOptions } from "../security/math-options";
-import { openHomeworkReading } from "./HomeworkReadingReturn";
+import {
+  LectureFocusReturn,
+  openHomeworkReading,
+} from "./HomeworkReadingReturn";
 import { SelfCheck, ReviewQueue } from "./HomeworkReview";
+import { noteMathSpan } from "./NoteMath";
 
 import "../styles/homework.css";
 
@@ -15,6 +19,7 @@ export function ExerciseText({ children }: { children: string }) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkMath]}
       rehypePlugins={[[rehypeKatex, mathOptions]]}
+      components={{ span: noteMathSpan }}
     >
       {children}
     </ReactMarkdown>
@@ -198,12 +203,13 @@ function HomeworkIndex() {
         <h1>作业习题</h1>
         <p>
           三份作业共 {exercises.length}{" "}
-          道题，从矩阵运算一直走到随机优化。初学时可以先走下面三条练习路线，复习时按原题号查找。题意按原作业重述，页码对应原题
-          PDF。
+          道题，可按主题练习或按题号查找。题意按原作业重述，页码对应原题 PDF。
         </p>
       </div>
       <p>
-        <a href="#homework/readings">按题号读讲义</a>
+        <a className="button primary" href="#homework/readings">
+          按题号读讲义
+        </a>
       </p>
       <ReviewQueue />
 
@@ -242,6 +248,9 @@ function Problem({ q }: { q: Exercise }) {
   const returnProps = useHomeworkReturn(q.href);
   const headingRef = useRef<HTMLHeadingElement>(null);
   function retry() {
+    // Reloading or coming back from the next question must not reveal an old solution.
+    const { homeworkReturn, ...state } = history.state ?? {};
+    if (homeworkReturn?.question === q.href) history.replaceState(state, "");
     returnProps.ref.current?.querySelectorAll("details[open]").forEach((d) => {
       d.removeAttribute("open");
     });
@@ -250,6 +259,7 @@ function Problem({ q }: { q: Exercise }) {
   }
   return (
     <article {...returnProps} className="workbook-problem note-content">
+      <LectureFocusReturn question={q.href} />
       <p className="trail">
         <a href="#homework">作业习题</a> / HW{q.book} · 第 {q.number} 题 ·
         原题第 {q.pages} 页
